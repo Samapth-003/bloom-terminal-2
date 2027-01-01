@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       pages:
-        description: How many old Reserve Bank releases to read at most
+        description: How many old Reserve Bank releases to read at most, for each kind
         default: "60"
   push:
     branches: [main]
@@ -19,8 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+        with:
+          ref: main # a run that waited in line must start from the newest figures
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - run: node tools/collect/run.mjs
@@ -33,5 +35,5 @@ jobs:
           git add data/auto
           git diff --cached --quiet && exit 0
           git commit -m "Collect newest figures"
-          for i in 1 2 3; do git pull --rebase --quiet && git push && exit 0; sleep 5; done
+          for i in 1 2 3; do git pull --rebase -X theirs --quiet && git push && exit 0; sleep 5; done
           exit 1

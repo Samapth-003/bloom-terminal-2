@@ -15,8 +15,8 @@ const folder = new URL("../../data/auto/", import.meta.url), cache = process.env
 const load = (n, fallback) => { try { return JSON.parse(readFileSync(new URL(n, folder), "utf8")); } catch { return fallback; } };
 const save = (n, v) => { const s = JSON.stringify(v).replaceAll("],[", "],\n[").replaceAll("},{", "},\n{") + "\n", f = new URL(n, folder); if (!existsSync(f) || readFileSync(f, "utf8") !== s) writeFileSync(f, s); };
 const rest = (ms) => new Promise((done) => setTimeout(done, ms));
-async function get(url, { tries = 3, binary = false } = {}) {
-  for (let n = 1; ; n++) try { const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; BloomTerminal/2.0)" }, signal: AbortSignal.timeout(45000) }); if (!r.ok) throw new Error(`answered ${r.status}`); return binary ? Buffer.from(await r.arrayBuffer()) : await r.text(); } catch (e) { if (n >= tries) throw e; await rest(3000 * n); }
+async function get(url, { tries = 3, binary = false, whole = null } = {}) {
+  for (let n = 1; ; n++) try { const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; BloomTerminal/2.0)" }, signal: AbortSignal.timeout(45000) }); if (!r.ok) throw new Error(`answered ${r.status}`); if (binary) return Buffer.from(await r.arrayBuffer()); const text = await r.text(); if (whole && !whole.test(text)) throw new Error("sent an incomplete page"); return text; } catch (e) { if (n >= tries) throw e; await rest(3000 * n); }
 }
 const status = load("status.json", { sources: {} });
 async function source(id, name, work) {
@@ -25,21 +25,24 @@ async function source(id, name, work) {
   try { const newest = await work(); status.sources[id] = { name, checkedAt: now, goodAt: now, newest: newest ?? old.newest ?? null }; console.log(`${id}: ok, newest ${newest}`); } catch (e) { status.sources[id] = { ...old, name, checkedAt: now, problem: e.message }; console.error(`${id}: ${e.message}`); }
 }
 
+/** The Reserve Bank's site now and then sends a page without its figures for a few seconds, so such a page is asked for again. */
+const bank = (url, tries = 5) => get(url, { tries, whole: /<script[^>]*type="application\/json"/ });
+
 /* ---- Reserve Bank press releases, one page at a time ---- */
 const SITE = "https://www.rbi.org.in/", seen = load("seen.json", {});
-let left = Number(process.env.PAGES ?? 60);
+const MOST = Number(process.env.PAGES ?? 60), LONG = 8 * 60000; let left = 0; // for each kind, so that catching up on one never holds back the newest of another
 /** Calls use(item, body) for each new release of a kind, newest first, back to `since`. Old ones that do not fit today are read on the next run. */
 async function releases(id, query, { title, since = SINCE, pick = () => true }, use) {
   const known = new Set(seen[id]?.ids ?? []), state = { ids: [], done: seen[id]?.done ?? false }, save = () => { seen[id] = { ids: [...known].sort((a, b) => a - b), done: state.done }; };
-  let bad = 0;
+  let bad = 0; left = MOST; const end = Date.now() + LONG;
   for (let page = 1; page < 400 && left > 0; page++) {
-    const list = R.rbiList(await get(`${SITE}press-releases?q=${encodeURIComponent(query)}&page=${page}`)), old = list.length === 0 || list.at(-1).at.slice(0, 10) < since; let fresh = 0;
+    const list = R.rbiList(await bank(`${SITE}press-releases?q=${encodeURIComponent(query)}&page=${page}`)), old = list.length === 0 || list.at(-1).at.slice(0, 10) < since; let fresh = 0;
     for (const item of list) {
       if (item.at.slice(0, 10) < since || !title.test(item.title) || !item.slug || known.has(item.id) || !pick(item)) continue;
-      if (left <= 0) break; fresh++;
+      if (Date.now() > end) left = 0; if (left <= 0) break; fresh++;
       const kept = cache && `${cache}/${item.id}.json`; let body = null;
       if (kept && existsSync(kept)) body = JSON.parse(readFileSync(kept, "utf8")).body;
-      else { left--; await rest(500); try { body = R.rbiArticle(await get(SITE + item.slug, { tries: 2 })); if (kept) writeFileSync(kept, JSON.stringify({ nid: item.id, title: item.title, at: item.at, body })); } catch (e) { if (++bad > 4) throw e; continue; } }
+      else { left--; await rest(500); try { body = R.rbiArticle(await bank(SITE + item.slug, 3)); if (kept) writeFileSync(kept, JSON.stringify({ nid: item.id, title: item.title, at: item.at, body })); } catch (e) { if (++bad > 4) throw e; continue; } }
       use(item, body); known.add(item.id);
     }
     if (old && left > 0) { if (!bad) state.done = true; break; }
@@ -120,12 +123,12 @@ await source("news", "Official news from the Reserve Bank, SEBI and the Press In
   for (const s of FEEDS.filter((x) => x.id !== "rbi")) try { for (const r of await s.fetch({ get: (u) => get(u), now, has })) if (!all.has(r.uid) && (s.id === "sebi" ? !/^appeal no|remittance|order|notice|recovery|certificate/i.test(r.title) : r.category !== "Other")) all.set(r.uid, r); } catch (e) { failed++; console.error(s.id, e.message); }
   // The Reserve Bank asks for permission before its inner pages are linked, so its releases name the source and link to the front page.
   const routine = /auction|money market operations|treasury bill|underwriting|calendar|statistical supplement|^result of|monetary penalty|variable rate repo/i;
-  try { for (let p = 1; p <= (old.length ? 2 : 6); p++) for (const i of R.rbiList(await get(`${SITE}press-releases?sort=newest&page=${p}`))) if (!routine.test(i.title)) all.set(`rbi-${i.id}`, { uid: `rbi-${i.id}`, instrument: MARKET, at: new Date(`${i.at}+05:30`).toISOString(), source: { name: "Reserve Bank of India", url: SITE }, quality: "reported", title: i.title.slice(0, 300), category: classify(i.title) === "Other" ? "Banking" : classify(i.title), country: "IN", language: "en" }); } catch (e) { failed++; console.error("rbi", e.message); }
+  try { for (let p = 1; p <= (old.length ? 2 : 6); p++) for (const i of R.rbiList(await bank(`${SITE}press-releases?sort=newest&page=${p}`))) if (!routine.test(i.title)) all.set(`rbi-${i.id}`, { uid: `rbi-${i.id}`, instrument: MARKET, at: new Date(`${i.at}+05:30`).toISOString(), source: { name: "Reserve Bank of India", url: SITE }, quality: "reported", title: i.title.slice(0, 300), category: classify(i.title) === "Other" ? "Banking" : classify(i.title), country: "IN", language: "en" }); } catch (e) { failed++; console.error("rbi", e.message); }
   const from = new Date(Date.parse(now) - KEEP_NEWS * 86400000).toISOString(), list = [...all.values()].filter((r) => r.at >= from && r.at <= new Date(Date.parse(now) + 3600000).toISOString()).sort((a, b) => (a.at > b.at ? -1 : a.at < b.at ? 1 : a.uid < b.uid ? -1 : 1)).slice(0, 900);
   save("news.json", list); if (failed) throw new Error(`${failed} lists did not come`); return list[0]?.at.slice(0, 10);
 });
 await source("events", "Reserve Bank meeting and auction dates", async () => {
-  const old = load("events.json", []), all = new Map(old.map((r) => [r.uid, r])), one = async (q, re) => { const i = R.rbiList(await get(`${SITE}press-releases?q=${encodeURIComponent(q)}`)).find((x) => re.test(x.title) && x.slug); if (!i) throw new Error(`no ${q}`); return [i, R.rbiArticle(await get(SITE + i.slug))]; };
+  const old = load("events.json", []), all = new Map(old.map((r) => [r.uid, r])), one = async (q, re) => { const i = R.rbiList(await bank(`${SITE}press-releases?q=${encodeURIComponent(q)}`)).find((x) => re.test(x.title) && x.slug); if (!i) throw new Error(`no ${q}`); return [i, R.rbiArticle(await bank(SITE + i.slug))]; };
   const event = (uid, date, at, title, detail) => all.set(uid, { uid, instrument: MARKET, at: new Date(`${at}+05:30`).toISOString(), source: { name: "Reserve Bank of India", url: SITE }, quality: "reported", eventAt: `${date}T10:00:00+05:30`, allDay: true, kind: "Other", title, detail, status: "scheduled" });
   const [mi, mb] = await one("Meeting Schedule", /Meeting Schedule/i); for (const d of R.readMeetings(mb)) event(`rbi-policy-${d}`, d, mi.at, "RBI interest rate decision", "The Monetary Policy Committee's meeting ends and its decision is announced.");
   const [ai, ab] = await one("Calendar for Auction", /Treasury Bills/i); for (const [d, total] of R.readCalendar(ab)) event(`rbi-bills-${d}`, d, ai.at, `Treasury bill auction, ₹${total.toLocaleString("en-IN")} crore`, "The Reserve Bank sells 91, 182 and 364-day bills for the government.");
