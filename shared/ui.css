@@ -41,6 +41,10 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 label, .field { display: grid; gap: 6px; font-size: .875rem; font-weight: 560; min-width: 0; }
 input, select, textarea { font: inherit; font-size: 1rem; font-weight: 400; width: 100%; min-height: var(--tap); padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); }
 input[type="checkbox"], input[type="radio"] { width: 22px; min-height: 22px; height: 22px; margin: 0; accent-color: var(--primary); flex: none; }
+select { overflow: hidden; text-overflow: ellipsis; }
+/* iPhones and iPads size date and time boxes by their own rules, past the edge of the page, unless they are drawn plainly */
+input[type="date"], input[type="datetime-local"], input[type="time"], input[type="month"] { -webkit-appearance: none; appearance: none; min-width: 0; }
+::-webkit-date-and-time-value { text-align: left; }
 input[aria-invalid="true"] { border-color: var(--down); }
 ::placeholder { color: var(--muted); opacity: 1; }
 .check { display: flex; align-items: center; gap: 10px; min-height: var(--tap); }
