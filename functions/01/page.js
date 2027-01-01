@@ -8,7 +8,7 @@ import { companiesView } from "./companies.js";
 
 // Real companies by default. "?sample" shows how the page looks with invented companies and prices.
 const asSample = new URLSearchParams(location.search).has("sample");
-const market = terminalMarket ?? { onChange() {} };
+const market = terminalMarket ?? { onChange() {}, find: () => null };
 
 const pick = { instrument: null, range: "session", query: "" };
 const units = (v) => (!Number.isFinite(v) ? "–" : v >= 1e7 ? `${formatNumber(v / 1e7, 2)} crore` : v >= 1e5 ? `${formatNumber(v / 1e5, 2)} lakh` : formatNumber(v));

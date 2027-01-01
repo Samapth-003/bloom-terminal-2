@@ -1,5 +1,5 @@
 self.BLOOM_FILES = {
- "version": "9493a4fe8705",
+ "version": "4d135d84ec94",
  "list": [
   "./",
   "app/banks.js",

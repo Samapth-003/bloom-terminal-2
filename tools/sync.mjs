@@ -13,7 +13,7 @@ if (!from) throw new Error("Give the folder that holds the function repositories
 const out = new URL("../functions/", import.meta.url).pathname;
 const SHARED = ["kit.js", "kit.css", "lib.js", "import.js", "fundamentals.js", "charges.js"]; // one copy for the whole terminal
 const PATCHES = {
-  "01": [["page.js", "await openMarket({ load: (name) => loadJson(`src/${name}`) })", "terminalMarket ?? { onChange() {} }"],
+  "01": [["page.js", "await openMarket({ load: (name) => loadJson(`src/${name}`) })", "terminalMarket ?? { onChange() {}, find: () => null }"],
     ["page.js", `import { openMarket } from "./market.js";`, `import { market as terminalMarket } from "../../app/data.js";`],
     ["page.js", "const loadJson = async (path) => globalThis.BLOOM_FILES?.[path] ?? (await fetch(path)).json();\n", ""]],
   // With prices alone, start from companies that trade a lot: the quality filter needs results.
