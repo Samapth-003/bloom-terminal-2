@@ -1,0 +1,22 @@
+name: Safari check
+on:
+  push:
+    branches: [claude/safari-check]
+permissions:
+  contents: read
+concurrency:
+  group: safari-check
+  cancel-in-progress: true
+jobs:
+  safari:
+    strategy:
+      fail-fast: false
+      matrix: { device: [mac, iPhone, iPad] }
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: bash safari/run.sh ${{ matrix.device }}
