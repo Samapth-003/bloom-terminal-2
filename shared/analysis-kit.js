@@ -301,7 +301,7 @@ function app(o) {
   main.append(nav, ...(o.data ? [bar] : []), view, el("footer", { class: "foot" }, (o.foot || []).map((p) => el("p", {}, p)), el("p", {}, "For study and record keeping. This is not investment or tax advice, and it places no orders.")));
   ui.connectFrame(({ input, context }) => {
     framed = context; const kept = store.get("own", {}), added = store.get("added", {});
-    sent = Object.fromEntries(kinds.filter((k) => Array.isArray(input[k.id]) && input[k.id].length).map((k) => [k.id, input[k.id]])); given = { ...given, ...sent };
+    sent = Object.fromEntries(kinds.filter((k) => Array.isArray(input[k.id]) && input[k.id].length).map((k) => [k.id, input[k.id]])); given = { ...given, ...context?.spare, ...sent };
     own = { ...(C.isObject(kept) ? kept : {}), ...sent };
     for (const [k, list] of Object.entries(C.isObject(added) ? added : {})) if (Array.isArray(list)) own[k] = [...(own[k] ?? []), ...list];
     if (framed.instrument) ctx.instrument = framed.instrument;

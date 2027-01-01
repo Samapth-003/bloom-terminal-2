@@ -60,7 +60,7 @@ function place(id) {
 const AS_TRADED = new Set(["06", "07", "22"]);
 /** Lists of records for one function, each no longer than this device can hold. */
 async function gather(f) {
-  const input = {}, missing = [];
+  const input = {}, spare = {}, missing = [];
   if (f.kind === "data") {
     const list = (await data.records(f.id)).filter((r) => f.id !== "01" || !r.instrument.startsWith("FX:")); // the dollar and Brent have their own screens
     return { input: { records: list.length > ROOM() ? list.slice(0, ROOM()) : list }, missing };
@@ -73,7 +73,7 @@ async function gather(f) {
   const watched = () => [...new Set([common.chosen, ...prefs.get(`${mode}.watchlist`, []), ...data.companies.groups.filter((g) => g.id !== "BANKS").flatMap((g) => g.members), ...held()].filter((k) => k && data.companies.directory.resolve(k)))];
   await Promise.all(f.inputs.map(async ([name, from]) => {
     if (from === "00") { input[name] = list; return; }
-    if (from === "auto") { if (mode === "live" && !prefs.get(shelf(f.id) + "own", {})?.[name]?.length) input[name] = await collectedInput(f.id, name); return; } // a list the person loaded takes its place
+    if (from === "auto") { if (mode === "live") (prefs.get(shelf(f.id) + "own", {})?.[name]?.length ? spare : input)[name] = await collectedInput(f.id, name); return; } // a list the person loaded takes its place
     if (byId(from)?.kind === "analysis") { const made = results(from); if (made[name]?.length) Object.assign(input, Object.fromEntries(Object.entries(made).filter(([, v]) => v?.length))); else missing.push(name); return; }
     if (mode === "sample" && f.ownSample) return; // currencies, commodities and contracts come with their own invented prices
     const asTraded = AS_TRADED.has(f.id), scope = f.scope?.[from], most = f.scope?.most ?? ROOM();
@@ -88,7 +88,7 @@ async function gather(f) {
     input[name] = rows; if (!rows.length) missing.push(name);
   }));
   if (f.id === "13" && mode === "live") { const day = optionDays()[0]; if (day) input.contracts = Object.entries(day.all).flatMap(([k, rows]) => unpack(k, day.at, rows)); else missing.push("contracts"); }
-  return { input, missing };
+  return { input, missing, spare };
 }
 /** Where the figures on a screen come from, and how new they are. */
 async function credit(p) {
@@ -107,11 +107,11 @@ function explain(p, f, input, missing) {
 const day = (d) => formatIST(`${d}T12:00:00+05:30`).split(",")[0];
 async function feed(p) {
   const f = byId(p.id), mine = ++p.run; p.old = false; credit(p).catch((e) => console.error(e));
-  const { input, missing } = await gather(f);
+  const { input, missing, spare } = await gather(f);
   if (mine !== p.run || !p.callback) return;
   explain(p, f, input, missing);
   const hasMine = f.kind === "data" && (await data.mine(f.id)) > 0;
-  p.callback({ input, context: { instrument: common.chosen, theme: document.documentElement.dataset.theme, lang: document.documentElement.lang, mode, canSave: true, missing, hasMine, place: mode === "sample" ? "sample" : hasMine ? "device" : input.records?.length ? "official" : "empty" } });
+  p.callback({ input, context: { instrument: common.chosen, theme: document.documentElement.dataset.theme, lang: document.documentElement.lang, mode, canSave: true, missing, spare, hasMine, place: mode === "sample" ? "sample" : hasMine ? "device" : input.records?.length ? "official" : "empty" } });
 }
 function later(p) { p.old = true; if (!p.callback || !(p.shown || p.always)) return; p.timer ??= setTimeout(() => { p.timer = null; feed(p).catch((e) => console.error(e)); }, 300); }
 data.onChange((id) => { for (const p of places.values()) { const f = byId(p.id);

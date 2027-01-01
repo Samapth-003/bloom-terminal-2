@@ -1,5 +1,5 @@
 self.BLOOM_FILES = {
- "version": "1205561bad08",
+ "version": "b90797d76a38",
  "list": [
   "./",
   "app/auto-data.js",
