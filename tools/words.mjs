@@ -11,4 +11,5 @@ for (const f of files) {
   const list = f.endsWith(".json") ? [json(f).description] : strings(root + f), left = list.filter((s) => !(s in have) && !skip.has(s) && tr(s) === s);
   if (left.length) { if (!process.argv.includes("--count")) console.log(`## ${f}`); for (const s of left) { n++; if (!process.argv.includes("--count")) console.log(s.replace(/\n/g, "\\n")); skip.add(s); } }
 }
+for (const f of ["brokers", "local"]) for (const [, s] of readFileSync(`${root}tools/${f}.mjs`, "utf8").matchAll(/(?:Plain\(|error: |trouble = )"([^"]+)"/g)) if (!(s in have) && tr(s) === s && s !== "Not found") { n++; if (!process.argv.includes("--count")) console.log(`tools/${f}.mjs: ${s}`); } // what this computer's part answers
 console.log(`${n} without Hindi`); process.exitCode = n ? 1 : 0;

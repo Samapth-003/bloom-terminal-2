@@ -2,7 +2,9 @@
 import { BloomError, FRESHNESS, HOLIDAYS, formatINR, formatINRCompact, formatIST, formatNumber, formatPercent, formatQuarter, freshness, istDate, marketStatus, nextTradingDay, safeUrl, sessionFor } from "../shared/bloom-core.js";
 import { badge, change, clear, download, errorText, h, lineChart, notice, readFile, sparkline, table, toast } from "../shared/ui.js";
 import * as data from "./data.js";
-import { FUNCTIONS, GROUPS } from "./catalog.js";
+import { FUNCTIONS, GROUPS, SCREENS } from "./catalog.js";
+import { brokerPanel, movePanel, telegramPanel } from "./connect.js";
+import { addOptions } from "./options-files.js";
 import { choose, chosen } from "./host.js";
 import { getLang, setLang } from "./i18n.js";
 import { dailyCloses, groupBy, intraday, quarterly, quoteOf, upcoming } from "./market-math.js";
@@ -74,9 +76,10 @@ function importer(result) {
     clear(result, h("p", {}, "Reading the file…"));
     try {
       if (!data.market) throw new BloomError("UNAVAILABLE", "The price store could not be opened. Reload the page and try again");
-      const r = await data.market.importFiles([...files]), dates = data.market.dates(), trouble = (kind) => r.problems.map((x) => notice([h("b", raw, x.file), ": ", x.message], kind));
-      if (!r.loaded.length && !r.flows) { clear(result, trouble("error")); return; }
-      clear(result, notice(r.loaded.length ? `Done. The terminal now has ${formatNumber(dates.length)} trading ${dates.length === 1 ? "day" : "days"} of prices, the newest from ${dayText([...dates].sort().at(-1))}.` : "Done."), trouble("warn"));
+      const { left, days: optionFiles, problems } = await addOptions([...files], data.companies.directory), r = left.length ? await data.market.importFiles(left) : { loaded: [], flows: 0, problems: [], saved: true }, dates = data.market.dates(), trouble = (kind) => [...problems, ...r.problems].map((x) => notice([h("b", raw, x.file), ": ", x.message], kind));
+      if (!r.loaded.length && !r.flows && !optionFiles) { clear(result, trouble("error")); return; }
+      if (optionFiles) data.changedOptions();
+      clear(result, optionFiles ? notice(optionFiles === 1 ? "Done. One day of options was added." : `Done. ${formatNumber(optionFiles)} days of options were added.`) : null, optionFiles && !r.loaded.length && !r.flows ? null : notice(r.loaded.length ? `Done. The terminal now has ${formatNumber(dates.length)} trading ${dates.length === 1 ? "day" : "days"} of prices, the newest from ${dayText([...dates].sort().at(-1))}.` : "Done."), trouble("warn"));
       toast(r.saved ? "File added" : "This browser could not keep the file. It lasts until you close the page");
     } catch (e) { if (!(e instanceof BloomError)) console.error(e); clear(result, notice(errorText(e), "error")); }
   };
@@ -214,7 +217,7 @@ export function homeScreen({ leave }) {
   const events = box("Coming up", async () => items(upcoming(await data.records("17"), Date.now()).slice(0, 7), eventItem(true), "No company events have been added yet."), { side: more("#/f/17", "Calendar") });
   const step = h("div");
   const ask = async () => { if (mode === "live") { const has = await data.hasPrices(); clear(step, has ? null : priceStep()); step.hidden = has && !step.firstChild; } else step.hidden = true; }; ask();
-  const stop = data.onChange((id) => { if (id === "01" || id === "00") { index.reload(); watch.reload(); moves.reload(); odd.reload(); files?.draw(); flows?.reload(); crude?.reload(); ask(); } if (id === "02") news.reload(); if (id === "17") events.reload(); if (id === "09") eco.reload(); });
+  const stop = data.onChange((id) => { if (id === "live") { index.reload(); watch.reload(); moves.reload(); } if (id === "01" || id === "00") { index.reload(); watch.reload(); moves.reload(); odd.reload(); files?.draw(); flows?.reload(); crude?.reload(); ask(); } if (id === "02") news.reload(); if (id === "17") events.reload(); if (id === "09") eco.reload(); });
   addEventListener("bloom:watch", watch.reload);
   leave(() => { clearInterval(i); stop(); removeEventListener("bloom:watch", watch.reload); });
   return [day, step, odd, h("div", { class: "t-home" }, h("div", { class: "col" }, index, moves, eco), h("div", { class: "col" }, crude, watch, files, flows), h("div", { class: "col" }, events, news))];
@@ -241,7 +244,7 @@ export function companiesScreen({ part, leave }) {
       { label: "Index", cell: (c) => { const g = data.groupsOf(c.key); return g.length ? g.map((x) => h("span", { class: "t-tag" }, groupName(x))) : "–"; } }] }));
   };
   const reload = async () => { quotes = await latestQuotes(); draw(); };
-  draw(); reload(); const stop = data.onChange((id) => (id === "01" || id === "00") && reload()); leave(stop);
+  draw(); reload(); const stop = data.onChange((id) => (id === "01" || id === "00" || id === "live") && reload()); leave(stop);
   let wait; const search = h("input", { type: "search", autocomplete: "off", placeholder: "Name, symbol, BSE code or ISIN", oninput: () => { clearTimeout(wait); wait = setTimeout(() => { state.q = search.value; draw(); }, 120); } });
   const credit = data.companies.sources?.length ? h("p", { class: "small muted" }, "Company list from ", data.companies.sources.map((s, i) => [i ? ", " : "", h("a", { href: safeUrl(s.url) ?? "#", target: "_blank", rel: "noopener noreferrer", ...raw }, s.name)]), data.companies.asOf ? `, ${formatIST(`${data.companies.asOf}T12:00:00+05:30`).split(",")[0]}` : null, ".") : null;
   return [h("h1", {}, "Companies"), h("div", { class: "row end" }, h("label", { class: "grow" }, "Find a company", search), sectors.length ? h("label", { class: "pick" }, "Sector", h("select", { onchange: (e) => { state.sector = e.target.value; draw(); } }, h("option", { value: "" }, "Every sector"), sectors.map((s) => h("option", { value: s }, s)))) : null), chips, count, h("section", { class: "panel" }, out), credit];
@@ -276,7 +279,7 @@ export function companyScreen({ part, leave }) {
     boxes["16"] = box("Supply chain", async () => { const all = (await data.records("16")).filter((r) => !r.ended), up = all.filter((r) => r.customer === key), down = all.filter((r) => r.instrument === key); if (!up.length && !down.length) return none("No suppliers or customers have been added.", "16"); const p = (t, rows, side) => (rows.length ? h("div", {}, h("h3", { class: "t-sub" }, t), h("ul", { class: "t-lines" }, rows.map((r) => h("li", raw, h("a", { href: companyLink(r[side]) }, nameOf(r[side])), h("span", { class: "muted" }, r.product))))) : null); return [p("Suppliers", up, "instrument"), p("Customers", down, "customer")]; }, { side: more("#/f/16", "See more") });
   }
   boxes["02"] = box("News", async () => { const r = (await of("02")).slice(0, 6); return r.length ? items(r, newsItem(false)) : none("No news has been added for this company.", "02"); }, { side: more("#/f/02", "See more") });
-  leave(data.onChange((id) => { boxes[id]?.reload(); if (id === "01") jumps?.reload(); }));
+  leave(data.onChange((id) => { boxes[id === "live" ? "01" : id]?.reload(); if (id === "01") jumps?.reload(); }));
   const tools = LINKS.map((id) => FUNCTIONS.find((f) => f.id === id)).filter((f) => f && (!isIdx || ["20", "04", "13", "02", "21"].includes(f.id)));
   return [h("div", { class: "t-head" }, h("div", {}, h("h1", raw, c.name), h("p", { class: "muted small" }, h("span", raw, c.listings.map((l) => l.replace(":", " ")).join(", ")), c.isin ? [", ISIN ", h("span", raw, c.isin)] : null, c.sector ? [", ", c.sector] : null), h("p", {}, data.groupsOf(key).map((g) => h("a", { class: "t-tag", href: `#/companies/${encodeURIComponent(g)}` }, groupName(g))))), star(key, true)),
     h("nav", { class: "t-tools", "aria-label": "Study this company" }, tools.map((f) => h("a", { class: "button", href: `#/f/${f.id}` }, h("kbd", raw, f.code), f.title))),
@@ -286,22 +289,18 @@ export function companyScreen({ part, leave }) {
 /* ---- all functions ---- */
 export function functionsScreen() {
   return [h("h1", {}, "All functions"), h("p", { class: "muted" }, "Type a code in the search bar to open one from anywhere. Add a company to open it for that company, such as TCS TA."),
-    GROUPS.map(([g, title]) => { const list = FUNCTIONS.filter((f) => f.group === g); return list.length ? h("section", { class: "stack" }, h("h2", {}, title), h("div", { class: "t-cards" }, list.map((f) => h("a", { class: "panel", href: `#/f/${f.id}` }, h("kbd", raw, f.code), h("b", {}, f.title), h("span", { class: "small muted" }, f.about ?? ""))))) : null; })].flat();
+    GROUPS.map(([g, title]) => { const list = [...SCREENS.map((x) => ({ ...x, id: null })), ...FUNCTIONS].filter((f) => f.group === g); return list.length ? h("section", { class: "stack" }, h("h2", {}, title), h("div", { class: "t-cards" }, list.map((f) => h("a", { class: "panel", href: f.href ?? `#/f/${f.id}` }, h("kbd", raw, f.code), h("b", {}, f.title), h("span", { class: "small muted" }, f.about ?? ""))))) : null; })].flat();
 }
 
 /* ---- settings ---- */
 const radio = (label, name, options, value, onpick) => h("fieldset", { class: "t-radio" }, h("legend", {}, label), h("div", { class: "t-seg" }, options.map(([v, t]) => h("button", { type: "button", "aria-pressed": String(v === value), onclick: (e) => { for (const b of e.currentTarget.parentNode.children) b.setAttribute("aria-pressed", String(b === e.currentTarget)); onpick(v); } }, t))));
-export function settingsScreen() {
-  const file = h("input", { type: "file", accept: ".json", class: "sr", "aria-label": "Backup file", onchange: async () => {
-    const [f] = file.files; file.value = ""; if (!f) return;
-    try { const b = await readFile(f, 200 * 1048576); if (b?.app !== "bloom-terminal") throw new BloomError("INVALID_INPUT", "This is not a backup from this terminal"); await data.restore(b.records); for (const [k, v] of Object.entries(b.settings ?? {})) prefs.set(k, v); toast("Backup restored"); setTimeout(() => location.reload(), 900); } catch (e) { toast(errorText(e)); }
-  } });
+export function settingsScreen({ leave }) {
   let sure = false;
   const wipe = h("button", { type: "button", onclick: async () => { if (!sure) { sure = true; wipe.textContent = "Press again to delete everything"; setTimeout(() => { sure = false; wipe.textContent = "Delete everything I added"; }, 6000); return; } for (const f of FUNCTIONS) if (f.kind === "data") await data.removeMine(f.id); for (const k of Object.keys(prefs.all())) if (!["theme", "lang", "mode"].includes(k)) prefs.remove(k); location.reload(); } }, "Delete everything I added");
   return [h("h1", {}, "Settings"), h("div", { class: "t-cols" }, h("div", { class: "col" },
     panel("Display", [radio("Language", "lang", [["en", h("span", raw, "English")], ["hi", h("span", raw, "हिन्दी")]], getLang(), setLang), radio("Colours", "theme", [["dark", "Dark"], ["light", "Light"]], theme(), (v) => { setTheme(v); dispatchEvent(new Event("bloom:theme")); })], { flush: false, cls: "gap" }),
-    panel("Data", [radio("Companies to show", "mode", [["live", "Real Indian companies"], ["sample", "Sample companies"]], mode, (v) => { if (v === mode) return; prefs.set("mode", v); location.hash = "#/"; location.reload(); }), h("p", { class: "muted small" }, "Sample companies are invented, with prices in every tool, so you can learn how each one works. They are kept apart from your real data.")], { flush: false, cls: "gap" })),
-  h("div", { class: "col" }, panel("Your data", [h("p", {}, "Everything you add stays in this browser on this device. Save a backup before you clear the browser or move to another device."), h("div", { class: "row" }, h("button", { type: "button", onclick: async () => download(`bloom-terminal-backup-${istDate(Date.now())}.json`, JSON.stringify({ app: "bloom-terminal", version: VERSION, savedAt: new Date().toISOString(), settings: prefs.all(), records: await data.backup() })) }, "Save a backup"), h("button", { type: "button", onclick: () => file.click() }, "Restore a backup"), file), h("div", {}, wipe), h("p", { class: "muted small" }, "Exchange price files are not in the backup. Open them again on the other device.")], { flush: false, cls: "gap" }),
-    panel("About", [h("p", {}, h("b", raw, NAME)), h("p", { class: "muted" }, "A free terminal for Indian markets. It places no orders and is not connected to any broker. It is an independent project, not affiliated with any exchange or data company."), h("p", { class: "muted small" }, "For study and record keeping. This is not investment or tax advice.")], { flush: false, cls: "gap" })))];
+    panel("Data", [radio("Companies to show", "mode", [["live", "Real Indian companies"], ["sample", "Sample companies"]], mode, (v) => { if (v === mode) return; prefs.set("mode", v); location.hash = "#/"; location.reload(); }), h("p", { class: "muted small" }, "Sample companies are invented, with prices in every tool, so you can learn how each one works. They are kept apart from your real data.")], { flush: false, cls: "gap" }), mode === "live" ? telegramPanel(leave) : null),
+  h("div", { class: "col" }, mode === "live" ? brokerPanel(leave) : null, movePanel(h("div", {}, wipe)),
+    panel("About", [h("p", {}, h("b", raw, NAME)), h("p", { class: "muted" }, "A free terminal for Indian markets. It never places orders. It is an independent project, not affiliated with any exchange, broker or data company."), h("p", { class: "muted small" }, "For study and record keeping. This is not investment or tax advice.")], { flush: false, cls: "gap" })))];
 }
 export { chosen };

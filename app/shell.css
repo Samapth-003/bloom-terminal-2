@@ -91,3 +91,4 @@ kbd { font: 650 .6875rem/1 ui-monospace, "SF Mono", Consolas, monospace; letter-
 .t-view progress { width: 100%; height: 8px; accent-color: var(--marigold); } .t-became input { width: 84px; } .warn { color: var(--warn); }
 .t-nowrap { white-space: nowrap; }
 .t-cols td, .t-cols th { padding-inline: 8px; } .t-cols td:first-child, .t-cols th:first-child { padding-left: 16px; } @media (max-width: 420px) { .t-cols td, .t-cols th { padding-inline: 5px; font-size: .8125rem; } }
+.t-steps li > a, .t-steps li > code { display: inline; }

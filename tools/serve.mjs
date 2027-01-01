@@ -1,4 +1,5 @@
 /** Serves the terminal on this computer: node tools/serve.mjs [port]. With --home, phones and tablets on the same Wi-Fi can open it too. With --open, the browser opens by itself. */
+import { createLocal } from "./local.mjs";
 import { spawn } from "node:child_process";
 import { networkInterfaces } from "node:os";
 import { createServer } from "node:http";
@@ -13,8 +14,10 @@ function openBrowser() {
   const [command, args] = process.platform === "win32" ? ["cmd", ["/c", "start", "", here]] : [process.platform === "darwin" ? "open" : "xdg-open", [here]];
   spawn(command, args, { stdio: "ignore", detached: true }).on("error", () => { /* the address is printed anyway */ }).unref();
 }
+const local = createLocal({ port, root });
 const server = createServer(async (req, res) => {
   try {
+    if (req.url.startsWith("/local/")) { await local.handle(req, res); return; }
     // This computer's own network address shows "Not secure", changes with the Wi-Fi and has separate storage, so the steady address is used here.
     const from = (req.socket.remoteAddress ?? "").replace("::ffff:", ""), host = (req.headers.host ?? "").split(":")[0];
     if (/^\/(index\.html)?$/.test(req.url) && own().includes(host) && own().includes(from)) { res.writeHead(302, { location: `${here}/`, "cache-control": "no-store" }); res.end(); return; }
