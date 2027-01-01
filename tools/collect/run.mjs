@@ -57,11 +57,11 @@ const day = (i) => i.at.slice(0, 10);
 
 await source("bonds", "Government bond auctions, Reserve Bank of India", async () => {
   await releases("notices", "Auction of Government of India Dated Securities", { title: /auction|sale/i, since: "2025-01-01" }, (i, body) => Object.assign(bonds.maturities, R.readMaturities(body)));
-  await releases("bonds", "Government Stock Full Auction Result", { title: /^Government Stock.*Full Auction/i }, (i, body) => { bonds.auctions = insert(bonds.auctions, R.readAuction(body).filter((x) => x.name).map((x) => [day(i), x.name, x.coupon, x.price, x.yieldPct]), (r) => r[0] + r[1]); });
+  await releases("bonds", "Government Stock Full Auction Result", { title: /^Government Stock.*Full Auction/i }, (i, body) => { bonds.auctions = insert(bonds.auctions, R.readAuction(body, i.title, day(i)).filter((x) => x.name).map((x) => [day(i), x.name, x.coupon, x.price, x.yieldPct]), (r) => r[0] + r[1]); });
   return newestOf(bonds.auctions);
 });
 await source("bills", "Treasury bill auctions, Reserve Bank of India", async () => {
-  await releases("bills", "Treasury Bills Full Auction Result", { title: /Treasury Bills.*Full Auction/i }, (i, body) => { const found = R.readAuction(body).filter((x) => x.days), old = bonds.bills.find((r) => r[0] === day(i)) ?? [day(i), null, null, null], row = [...old]; for (const x of found) row[{ 91: 1, 182: 2, 364: 3 }[x.days]] = x.yieldPct; if (found.length) bonds.bills = insert(bonds.bills, [row], (r) => r[0]); });
+  await releases("bills", "Treasury Bills Full Auction Result", { title: /Treasury Bills.*Full Auction/i }, (i, body) => { const found = R.readAuction(body, i.title, day(i)).filter((x) => x.days), old = bonds.bills.find((r) => r[0] === day(i)) ?? [day(i), null, null, null], row = [...old]; for (const x of found) row[{ 91: 1, 182: 2, 364: 3 }[x.days]] = x.yieldPct; if (found.length) bonds.bills = insert(bonds.bills, [row], (r) => r[0]); });
   return newestOf(bonds.bills);
 });
 await source("states", "State government bond auctions, Reserve Bank of India", async () => {

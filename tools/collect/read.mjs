@@ -26,11 +26,20 @@ export function rbiList(html) {
 export function rbiArticle(html) { const b = Object.entries(rbiPage(html)).find(([k]) => /^press-releases\//.test(k))?.[1]; if (!b?.sections) throw new Error("the release could not be read"); return b.sections.map((s) => s.data?.body ?? "").join("\n"); }
 
 const SECURITY = /(\d{1,2}\.\d{1,2})\s*%\s*([A-Z][A-Za-z ]*?)\s*(20\d\d)/;
+/** Until 2019 the bank wrote "7.17 % Government Stock, 2028". */
+const short = (c) => c.replace(/(\d)\s+%/g, "$1%").replace(/Government Stock,?\s*(?=20\d\d)/gi, "GS ");
+/** Whether a price and a yield can belong to the same bond, give or take the months the year alone leaves open. It catches a figure read from the wrong column. */
+export function agrees(coupon, price, yieldPct, years) {
+  const at = (n) => { const r = yieldPct / 200, k = Math.max(0, n * 2); return (coupon / yieldPct) * 100 * (1 - (1 + r) ** -k) + 100 * (1 + r) ** -k; }, a = at(years - 0.6), b = at(years + 0.6);
+  return price > Math.min(a, b) - 0.6 && price < Math.max(a, b) + 0.6;
+}
 /** Cut-off prices and yields of one auction of central government bonds or treasury bills. */
-export function readAuction(body) {
-  for (const rows of tables(body)) {
+export function readAuction(body, title = "", on = "") {
+  const single = /^\s*(91|182|364)\D{0,2}\s*days?/i.exec(title)?.[0]; // until 2019 each bill had its own release, with its length in the title only
+  for (const found of tables(body)) {
+    const rows = single ? [["", single], ...found] : found.map((r) => r.map(short));
     const at = rows.findIndex((r) => r.some((c) => SECURITY.test(c) || /GS\s*20\d\d/i.test(c) || /^\D{0,3}(91|182|364)\D{0,2}\s*-?\s*days?/i.test(c))); if (at < 0) continue;
-    const names = rows[at].filter((c) => SECURITY.test(c) || /(GS|SGrB|FRB)\D*20\d\d/i.test(c) || /(91|182|364)\D{0,2}\s*-?\s*days?/i.test(c)), n = names.length, last = (r) => r.slice(-n), out = [];
+    const names = rows[at].filter((c) => SECURITY.test(c) || /(GS|SGrB|FRB|Floating)\D*20\d\d/i.test(c) || /(91|182|364)\D{0,2}\s*-?\s*days?/i.test(c)), n = names.length, last = (r) => r.slice(-n), out = [];
     const line = rows.findIndex((r) => r.some((c) => /cut[\s-]*off\s*(price|yield)/i.test(c))); if (line < 0) continue;
     const from = (i, word) => { const same = rows[i] ?? [], next = rows[i + 1] ?? [], find = (c) => new RegExp(`${word}\\s*:?\\s*([\\d.]+)`, "i").exec(c ?? "")?.[1]; const source = last(same).some(find) ? last(same) : next.length >= n ? last(next) : []; return source.map((c) => number(find(c))); };
     const price = last(rows[line]).map((c) => number(c.replace(/\(.*$/, ""))), cut = from(line, "YTM"), mean = rows.findIndex((r) => r.some((c) => /weighted average (price|yield)/i.test(c))), way = mean < 0 ? [] : from(mean, "WAY");
@@ -40,6 +49,7 @@ export function readAuction(body) {
       const bill = /(91|182|364)\D{0,2}\s*-?\s*days?/i.exec(raw), s = SECURITY.exec(raw), year = /20\d\d/.exec(raw)?.[0]; if (bill) return void out.push({ days: +bill[1], price: p, yieldPct: y, average: way[i] ?? null });
       // The yield at which a new bond is first sold becomes its interest rate.
       const coupon = s ? +s[1] : /new/i.test(raw) ? y : null; if (coupon === null) return;
+      if (on && p !== null && p !== 100 && !agrees(coupon, p, y, +year + 0.5 - (+on.slice(0, 4) + (+on.slice(5, 7) - 0.5) / 12))) return;
       out.push({ name: `${coupon.toFixed(2)}% ${s ? s[2].trim() : raw.replace(/[*#@]/g, "").replace(/\bnew\b/i, "").replace(/20\d\d.*$/, "").trim()} ${year}`, coupon, price: p, yieldPct: y, average: way[i] ?? null });
     });
     if (out.length) return out;
