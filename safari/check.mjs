@@ -32,12 +32,12 @@ try {
   const r = await later(async (b64) => { const { openMarket } = await import("/functions/01/market.js"), m = await openMarket(), f = new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], "all.zip"); const t = Date.now(), r = await m.importFiles([f]); return { days: r.loaded.length, problems: r.problems, saved: r.saved, ms: Date.now() - t }; }, readFileSync("/tmp/all.zip").toString("base64"));
   console.log("import", JSON.stringify(r)); if (r.e || !r.v.days || !r.v.saved) wrong++;
   await mode({}); tell("live home", await look()); await shot("home-live");
-  await open("#/banks", "live banks", "banks-live"); await open("#/c/NSE%3ACANBK", "live split question");
+  await open("#/banks", "live banks", "banks-live"); await open("#/options", "live options"); await open("#/shock", "live shock"); await open("#/tester", "live tester"); await open("#/settings", "live settings", "settings-live"); await open("#/c/NSE%3ACANBK", "live split question");
   await js(() => document.querySelector(".t-step button.primary").click()); await settle(); const fixed = await js(() => document.querySelector("#main").innerText.includes("Older prices are corrected")); console.log((fixed ? "ok" : "!!") + " split corrected"); wrong += fixed ? 0 : 1;
   await open("#/c/NSE%3ASBIN", "live company"); await open("#/f/20", "live PLAN", "plan-live"); console.log("plan", (await js(() => document.querySelector("#main").innerText.replace(/\s+/g, " ").slice(200, 620))));
   await open("#/f/04", "live TA"); await open("#/f/24", "live OIL"); await open("#/f/05", "live SCR"); await open("#/companies", "live companies"); await open("#/settings", "live settings");
-  await mode({ mode: "sample" }); for (const id of FN) { await open("#/f/" + id, "sample " + id, id); await tabs(id); } await open("#/", "sample home"); await open("#/banks", "sample banks", "banks");
-  await mode({ lang: "hi", theme: "light" }); for (const h of ["", "banks", "companies", "functions", "settings", "f/20", "f/21", "f/17", "f/07"]) await open("#/" + h, "hindi " + (h || "home"));
+  await mode({ mode: "sample" }); for (const id of FN) { await open("#/f/" + id, "sample " + id, id); await tabs(id); } await open("#/", "sample home"); await open("#/banks", "sample banks", "banks"); await open("#/options", "sample options", "options"); await open("#/tester", "sample tester", "tester");
+  await mode({ lang: "hi", theme: "light" }); for (const h of ["", "banks", "companies", "functions", "settings", "options", "shock", "tester", "f/20", "f/21", "f/17", "f/07"]) await open("#/" + h, "hindi " + (h || "home"));
 } catch (e) { wrong++; console.log("!! stopped " + e.message); await shot("home-live"); }
 await rq("DELETE", s).catch(() => {});
 console.log(wrong + " to look at"); process.exit(wrong ? 1 : 0);

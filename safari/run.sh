@@ -8,5 +8,5 @@ export UDID
 mkdir -p /tmp/out; node tools/serve.mjs 8320 & 
 sudo safaridriver --enable; safaridriver -p 4444 & sleep 2
 node safari/check.mjs $D; X=$?
-for f in home-live banks-live plan-live 21 banks; do [ -f /tmp/out/$f.png ] && sips -Z 1000 -s format jpeg -s formatOptions 40 /tmp/out/$f.png --out /tmp/x.jpg >/dev/null && echo "@@$D-$f $(base64 -i /tmp/x.jpg | tr -d '\n')"; done
+for f in settings-live options tester; do [ -f /tmp/out/$f.png ] && sips -Z 1000 -s format jpeg -s formatOptions 40 /tmp/out/$f.png --out /tmp/x.jpg >/dev/null && echo "@@$D-$f $(base64 -i /tmp/x.jpg | tr -d '\n')"; done
 exit $X
