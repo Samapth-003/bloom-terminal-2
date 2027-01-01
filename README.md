@@ -17,7 +17,7 @@ A free terminal for Indian markets, in English and Hindi, for phones, tablets an
 - Share prices come from the free end-of-day file (bhavcopy) that NSE and BSE publish. Download it and open it on the home screen. Exchange rules do not let this project copy it for you. Add several days for charts. The home screen lists the trading days still missing.
 - Bank Nifty (`BANK`) shows the day's moves, 52-week highs and lows, and whether banks fell on days foreign funds sold.
 - A price that jumps like a split or bonus is pointed out. Say what happened on the company's page, and older prices are corrected in the charts, screener, risk, alerts and predictions.
-- Crude oil, the dollar rate and war news are real, with their dates. Newer ones arrive every hour once the `bloom-world-events` repository is public with Pages on.
+- Crude oil, the dollar rate and war news are real, with their dates. Newer ones come from the `bloom-world-events` repository, which collects them every hour.
 - Entry and exit prices (`PLAN`) gives a price to buy at, a price to exit at and a stop, with how well such plans did in testing. It needs at least 30 days of price files, and 251 for a score. SEBI's research analyst rules cover giving such prices for real shares to the public, so a public website hides them. They show when you run the terminal yourself. They are worked examples, not reliable forecasts.
 - Company results, shareholding and events are added from files or forms. Nothing is invented for a real company.
 - Settings holds the language, colours, backup, and a practice mode with made-up companies.
@@ -49,7 +49,7 @@ No build step and no packages to install.
 
 ## Figures that collect themselves
 
-`.github/workflows/collect.yml` runs `tools/collect/run.mjs` six times a day and saves what changed in `data/auto`. The terminal reads the newest copy from this repository, so a page does not need to be published again.
+`.github/workflows/collect.yml` runs `tools/collect/run.mjs` every three hours and saves what changed in `data/auto`. The terminal reads the newest copy from this repository, so a page does not need to be published again.
 
 | Figures | Source | Terms |
 | --- | --- | --- |

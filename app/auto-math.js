@@ -5,12 +5,12 @@ import { DUTY } from "../functions/15/rules.js";
 const DAY = 86400000, OUNCE = 31.1034768, RBI = { name: "Reserve Bank of India", url: "https://www.rbi.org.in/" };
 const plus = (d, n) => new Date(Date.parse(d) + n * DAY).toISOString().slice(0, 10), gap = (a, b) => (Date.parse(b) - Date.parse(a)) / DAY;
 
-/** Bonds and bills sold lately, each at the yield of its newest auction. Older sales would bend the yield curve, so they stay out. */
+/** Bonds and bills sold lately, each at the yield of its newest auction. Older sales would bend the yield curve, so they stay out. States sell dozens of bonds a month: those of the newest sale stand for them. */
 export function bondList({ bills = [], auctions = [], maturities = {}, states = {} }, today, within = 120) {
   const out = new Map(), recent = (d) => gap(d, today) <= within;
   for (const [on, name, coupon, , yieldPct] of auctions) { const maturity = maturities[name]; if (recent(on) && maturity > today) out.set(name, { name, type: "gsec", coupon, maturity, yieldPct, yieldDate: on }); }
   for (const [i, days] of [[1, 91], [2, 182], [3, 364]]) { const r = bills.findLast((x) => x[i] !== null); if (!r || !recent(r[0])) continue; let paid = r[0]; try { paid = nextTradingDay(r[0]); } catch { paid = plus(r[0], 1); } const maturity = plus(paid, days); if (maturity > plus(today, 5)) out.set(`bill${days}`, { name: `Treasury bill, ${days} days`, type: "tbill", coupon: 0, maturity, yieldPct: r[i], yieldDate: r[0] }); }
-  for (const b of states.bonds ?? []) if (recent(b.on) && b.maturity > today) out.set(b.name, { name: b.name, type: "sdl", coupon: b.coupon, maturity: b.maturity, yieldPct: b.yieldPct, yieldDate: b.on });
+  for (const b of states.bonds ?? []) if (b.on === states.date && recent(b.on) && b.maturity > today) out.set(b.name, { name: b.name, type: "sdl", coupon: b.coupon, maturity: b.maturity, yieldPct: b.yieldPct, yieldDate: b.on });
   return [...out.values()];
 }
 /** One figure a month: the average of what the auctions gave. Bonds with 9 to 11 years left stand for ten years. */

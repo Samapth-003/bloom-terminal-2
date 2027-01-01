@@ -2,7 +2,7 @@ name: Collect figures
 # Reads official figures, older years included, and saves what changed in data/auto. See tools/collect/run.mjs.
 on:
   schedule:
-    - cron: "11 1,4,7,10,13,16 * * *"
+    - cron: "11 */3 * * *"
   workflow_dispatch:
     inputs:
       pages:

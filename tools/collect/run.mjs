@@ -98,7 +98,7 @@ await source("economy", "Prices, output and growth, statistics ministry", async 
     series({ key: "wpi12", indicator: "Wholesale inflation, older series", unit: "%", base: "2011-12=100", source: MINISTRY }, change);
   }
   if (failed === OFFICIAL.length) throw new Error("the ministry's service did not answer"); if (failed) throw new Error(`${failed} of ${OFFICIAL.length} lists did not come`);
-  const month = economy.records.map((r) => r.period).filter((x) => /^\d{4}-\d\d$/.test(x)).sort().at(-1); return month ? new Date(Date.UTC(+month.slice(0, 4), +month.slice(5), 0)).toISOString().slice(0, 10) : today; // the last day of the newest month
+  const month = [...before, ...economy.records].map((r) => r.period).filter((x) => /^\d{4}-\d\d$/.test(x)).sort().at(-1); return month ? new Date(Date.UTC(+month.slice(0, 4), +month.slice(5), 0)).toISOString().slice(0, 10) : today; // the last day of the newest month
 });
 save("economy.json", economy);
 
