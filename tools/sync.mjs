@@ -13,6 +13,15 @@ if (!from) throw new Error("Give the folder that holds the function repositories
 const out = new URL("../functions/", import.meta.url).pathname;
 const SHARED = ["kit.js", "kit.css", "lib.js", "import.js", "fundamentals.js", "charges.js"]; // one copy for the whole terminal
 const PATCHES = {
+  // Collected bond yields show their day, and world commodity prices are marked as such.
+  "12": [["index.js", "rating: b.rating ?? null, coupon: b.coupon,", "rating: b.rating ?? null, yieldDate: b.yieldDate ?? null, coupon: b.coupon,"],
+    ["page.js", "{ key: \"annualYieldPct\", label: \"Yearly yield\", format: pc }, { key: \"post\"", "{ key: \"annualYieldPct\", label: \"Yearly yield\", format: pc }, ...(r.records.some((x) => x.yieldDate) ? [{ key: \"yieldDate\", label: \"Yield set on\", format: (v) => (v ? C.showDate(v) : \"–\") }] : []), { key: \"post\""],
+    ["page.js", "el(\"p\", { class: \"muted\" }, \"Yearly yield puts", "r.records.some((x) => x.yieldDate) && el(\"p\", { class: \"muted\" }, \"Each yield was set at the Reserve Bank's auction on the day shown. Market yields have moved since then, and prices here are worked out from those yields.\"), el(\"p\", { class: \"muted\" }, \"Yearly yield puts"]],
+  "15": [["index.js", "[\"MCX\", \"NCDEX\", \"SAMPLE\"]", "[\"MCX\", \"NCDEX\", \"WORLD\", \"SAMPLE\"]"],
+    ["index.js", "const last = b.at(-1), y = b.slice(-252), r = b.slice(-21)", "const last = b.at(-1), slow = b.length > 1 && daysBetween(b.at(-2).date, last.date) > 20, y = b.slice(slow ? -12 : -252), r = b.slice(slow ? -1 : -21)"],
+    ["index.js", "changePct: back(b, 1), weekPct: back(b, 5), monthPct: back(b, 21), yearPct: back(b, 250), high: hi, low: lo, volatilityPct: vol", "changePct: slow ? null : back(b, 1), weekPct: slow ? null : back(b, 5), monthPct: back(b, slow ? 1 : 21), yearPct: back(b, slow ? 12 : 250), slow, high: hi, low: lo, volatilityPct: vol"],
+    ["index.js", "if (skipped.length) notes", "if (records.some((r) => r.instrument.startsWith(\"WORLD:\"))) notes.push(`These are world prices turned into rupees, not prices of an Indian exchange. Gold and silver are monthly averages and include today's import duty of ${DUTY.at(-1).pct}%. Oil is US crude (WTI) and gas is Henry Hub. Add MCX prices in Market data to see those instead.`); if (skipped.length) notes"],
+    ["page.js", ".slice(-s.span); return line({ title: x.name", ".slice(x.slow ? -Math.max(3, Math.round(s.span / 21)) : -s.span); return line({ title: x.name"]],
   "01": [["page.js", "await openMarket({ load: (name) => loadJson(`src/${name}`) })", "terminalMarket ?? { onChange() {}, find: () => null }"],
     ["page.js", `import { openMarket } from "./market.js";`, `import { market as terminalMarket } from "../../app/data.js";`],
     ["page.js", "const loadJson = async (path) => globalThis.BLOOM_FILES?.[path] ?? (await fetch(path)).json();\n", ""]],

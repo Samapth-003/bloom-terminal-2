@@ -9,7 +9,7 @@ export const FUNCTIONS = [
   item("15", "CMD", "Commodities", "markets", "gold silver crude oil mcx सोना चांदी कच्चा तेल", { inputs: [["quotes", "01"]], ownSample: true }),
   item("24", "OIL", "War and crude oil", "markets", "brent iran houthi hormuz red sea war geopolitics युद्ध तेल ईरान", { inputs: [["quotes", "01"], ["news", "02"]],
     scope: { "01": async () => (await import("../functions/24/rules.js")).EXPOSURES.flatMap((g) => g.companies.map((c) => c.id)) } }),
-  item("12", "BOND", "Bonds", "markets", "yield gsec fixed income बॉन्ड", { inputs: [["economics", "09"]] }),
+  item("12", "BOND", "Bonds", "markets", "yield gsec fixed income बॉन्ड", { inputs: [["economics", "09"], ["bonds", "auto"]] }),
   data("03", "FA", "Company results", "company", "quarter revenue profit fundamentals नतीजे लाभ"),
   item("06", "VAL", "Company valuation", "company", "pe pb dcf fair value मूल्यांकन", { inputs: [["quotes", "01"], ["statements", "03"]], scope: { "01": "company" } }),
   data("10", "OWN", "Ownership", "company", "promoter fpi fii dii shareholding प्रमोटर हिस्सेदारी"),
@@ -32,6 +32,7 @@ export const FUNCTIONS = [
 /** Screens that belong to the terminal itself rather than to one function. */
 export const SCREENS = [
   { code: "BANK", href: "#/banks", title: "Bank Nifty", group: "markets", words: "bank nifty banknifty बैंक", about: "Every bank's day, its year's range, and what foreign funds did." },
+  { code: "YEAR", href: "#/years", title: "Year by year", group: "markets", words: "year by year yearly annual history analysis साल दर साल वार्षिक इतिहास", about: "Inflation, yields, the rupee, gold and oil for every year, with what stands out." },
   { code: "SHOCK", href: "#/shock", title: "Crude oil shock test", group: "markets", words: "crude oil shock brent jump कच्चा तेल झटका", about: "What each share did when crude jumped or fell." },
   { code: "OI", href: "#/options", title: "Options activity", group: "setup", words: "open interest put call ratio max pain bank nifty options ओपन इंटरेस्ट विकल्प", about: "Where Bank Nifty and Nifty contracts are open, and what changed." },
   { code: "TEST", href: "#/tester", title: "Strategy tester", group: "setup", words: "backtest rule strategy test रणनीति परीक्षण", about: "How a buy and sell rule would have done on past prices." },

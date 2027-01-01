@@ -92,3 +92,4 @@ kbd { font: 650 .6875rem/1 ui-monospace, "SF Mono", Consolas, monospace; letter-
 .t-nowrap { white-space: nowrap; }
 .t-cols td, .t-cols th { padding-inline: 8px; } .t-cols td:first-child, .t-cols th:first-child { padding-left: 16px; } @media (max-width: 420px) { .t-cols td, .t-cols th { padding-inline: 5px; font-size: .8125rem; } }
 .t-steps li > a, .t-steps li > code { display: inline; }
+.t-origin { max-width: 90ch; margin: 0; } .t-origin a { white-space: nowrap; } .t-pick { text-align: start; padding: 4px 0; min-height: 32px; margin-block: -6px; }

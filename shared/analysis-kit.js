@@ -247,7 +247,7 @@ function app(o) {
       own = next; keep(); rebuild();
     },
   };
-  let sent = {}; // lists the dashboard sends again each time, so they are not saved here
+  let given = {}, sent = {}; // lists the dashboard sends again each time, so they are not saved here
   const keep = () => store.set("own", Object.fromEntries(Object.entries(own).filter(([k]) => !sent[k])));
   function rebuild() {
     const strict = framed.mode === "live"; // with real data: say what is missing, never fill in sample data
@@ -262,7 +262,7 @@ function app(o) {
     bar.replaceChildren(status, ...[
       ...(sample ? [] : central.filter((k) => absent.includes(k.label)).map((k) => el("a", { class: "button primary", href: ui.feeds(k.id) }, ADD[k.id] ?? "Add data"))),
       !sample && local.length ? el("button", { type: "button", onclick: loader }, "Load a file") : null,
-      extra ? el("button", { type: "button", onclick: (e) => { if (!e.target.dataset.sure) { e.target.dataset.sure = "1"; e.target.textContent = "Press again to remove"; return; } store.remove("own"); store.remove("added"); own = { ...sent }; rebuild(); } }, "Remove what I added") : null].filter(Boolean));
+      extra ? el("button", { type: "button", onclick: (e) => { if (!e.target.dataset.sure) { e.target.dataset.sure = "1"; e.target.textContent = "Press again to remove"; return; } store.remove("own"); store.remove("added"); sent = { ...given }; own = { ...sent }; rebuild(); } }, "Remove what I added") : null].filter(Boolean));
     bar.hidden = !bar.querySelector("button, a") && !status.childNodes.length;
     if (o.share) { let out = {}; try { out = data ? o.share(ctx) : {}; } catch { /* shown on the page itself */ } for (const k of o.shares) ui.shareResult(k, out[k] ?? []); }
     if (active) open(active);
@@ -274,7 +274,7 @@ function app(o) {
     const take = (txt, name) => {
       try {
         const next = { ...own, [kind.id]: kind.read(txt, name) };
-        o.data.build(next); own = next;
+        o.data.build(next); own = next; delete sent[kind.id]; // from now on the person's own list is used
         const kept = keep(); d.close(); rebuild();
         if (!kept) { const m = message("The data is loaded for this visit. This browser can't keep it for next time, so load the file again when you return."); view.before(m); setTimeout(() => m.remove(), 15000); }
       } catch (e) { out.replaceChildren(errorBox(e)); }
@@ -301,7 +301,7 @@ function app(o) {
   main.append(nav, ...(o.data ? [bar] : []), view, el("footer", { class: "foot" }, (o.foot || []).map((p) => el("p", {}, p)), el("p", {}, "For study and record keeping. This is not investment or tax advice, and it places no orders.")));
   ui.connectFrame(({ input, context }) => {
     framed = context; const kept = store.get("own", {}), added = store.get("added", {});
-    sent = Object.fromEntries(kinds.filter((k) => Array.isArray(input[k.id]) && input[k.id].length).map((k) => [k.id, input[k.id]]));
+    sent = Object.fromEntries(kinds.filter((k) => Array.isArray(input[k.id]) && input[k.id].length).map((k) => [k.id, input[k.id]])); given = { ...given, ...sent };
     own = { ...(C.isObject(kept) ? kept : {}), ...sent };
     for (const [k, list] of Object.entries(C.isObject(added) ? added : {})) if (Array.isArray(list)) own[k] = [...(own[k] ?? []), ...list];
     if (framed.instrument) ctx.instrument = framed.instrument;

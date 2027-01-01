@@ -344,5 +344,10 @@
 "crude oil shock brent jump कच्चा तेल झटका",
 "open interest put call ratio max pain bank nifty options ओपन इंटरेस्ट विकल्प",
 "backtest rule strategy test रणनीति परीक्षण",
-"/start {0}"
+"/start {0}",
+"YEAR",
+"year by year yearly annual history analysis साल दर साल वार्षिक इतिहास",
+"WORLD",
+"FX:{0}",
+"WORLD:{0}"
 ]

@@ -6,6 +6,7 @@ import { FUNCTIONS, GROUPS, SCREENS as EXTRA, byId } from "./catalog.js";
 import { startLocal } from "./local.js";
 import { optionsScreen } from "./options.js";
 import { shockScreen } from "./shock.js";
+import { yearsScreen } from "./years.js";
 import { testerScreen } from "./tester.js";
 import * as data from "./data.js";
 import { choose, chosen, hide, keepRunning, show, startHost } from "./host.js";
@@ -19,7 +20,7 @@ const PATHS = { bank: "M3 9l9-5 9 5zM5 9v8M10 9v8M14 9v8M19 9v8M3 20h18", home: 
 const icon = (name) => h("svg", { class: "t-icon", viewBox: "0 0 24 24", "aria-hidden": "true" }, h("path", { d: PATHS[name] }));
 const raw = { translate: "no" };
 const MENU = [["#/", "home", "Home"], ["#/companies", "companies", "Companies"], ["#/functions", "functions", "All functions"], ["#/f/21", "alerts", "Alerts"], ["#/settings", "settings", "Settings"]];
-const SCREENS = { "": homeScreen, banks: banksScreen, options: optionsScreen, shock: shockScreen, tester: testerScreen, companies: companiesScreen, c: companyScreen, functions: functionsScreen, settings: settingsScreen };
+const SCREENS = { "": homeScreen, banks: banksScreen, options: optionsScreen, shock: shockScreen, years: yearsScreen, tester: testerScreen, companies: companiesScreen, c: companyScreen, functions: functionsScreen, settings: settingsScreen };
 const CODES = new Map([...FUNCTIONS.map((f) => [f.code, `#/f/${f.id}`]), ["HOME", "#/"], ...EXTRA.map((x) => [x.code, x.href]), ["ALL", "#/companies"], ["MENU", "#/functions"], ["SET", "#/settings"]]);
 const wide = matchMedia("(min-width: 1280px)");
 

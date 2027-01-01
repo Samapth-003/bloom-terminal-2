@@ -6,14 +6,15 @@ import { BloomError, createDirectory, parseBatch, recordKey, stableStringify } f
 import { mode, prefs } from "./prefs.js";
 import { FUNCTIONS, byId } from "./catalog.js";
 import { correct, likelySplits, splits } from "./splits.js";
+import { collectedRecords, refreshCollected } from "./auto-data.js";
 import { clearExtra, history, loadExtra } from "./extra.js";
 
 const at = (path) => new URL(`../${path}`, import.meta.url);
 const json = async (path) => { const r = await fetch(at(path)); if (!r.ok) throw new BloomError("UNAVAILABLE", "A part of the terminal could not be loaded. Check the connection and try again"); return r.json(); };
 /** Published figures that come with the terminal, used in live mode. */
 const BUNDLED = { "01": ["functions/24/data/crude.json"], "02": ["functions/24/data/news.json"], "09": ["functions/09/official.json"] };
-/** Crude oil, the dollar rate and world news are collected every hour. The public copy is newer than the one that came with the terminal. */
-const PUBLIC = "https://samapth-003.github.io/bloom-world-events/src/data/", newer = new Map();
+/** Crude oil, the dollar rate and world news are collected every hour. The copy in its repository is the newest: GitHub does not rebuild a page for changes a job makes. */
+const PUBLIC = "https://raw.githubusercontent.com/Samapth-003/bloom-world-events/main/src/data/", newer = new Map();
 async function freshen() {
   try {
     const get = async (f) => { const r = await fetch(PUBLIC + f, { cache: "no-cache", signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(f); return r.json(); };
@@ -76,6 +77,7 @@ export async function records(id) {
     if (mode === "sample") return order([...await json(`functions/${id}/sample.json`)]);
     const all = new Map();
     for (const path of BUNDLED[id] ?? []) for (const r of newer.get(id) ?? await json(path)) all.set(recordKey(r), r);
+    for (const r of await collectedRecords(id)) all.set(recordKey(r), r);
     if (id === "01" && market) for (const r of withHistory(await market.records(), {})) all.set(recordKey(r), r);
     for (const r of await kept(id)) all.set(recordKey(r), r);
     return order([...all.values()]);
@@ -179,4 +181,4 @@ export async function restore(all) {
   for (const [id, rows] of Object.entries(all ?? {})) { if (byId(id)?.kind !== "data" || !Array.isArray(rows)) continue; const { record } = await import(`../functions/${id}/index.js`); ready.push([id, rows.map((r) => record.parse(r))]); }
   for (const [id, rows] of ready) { await keep(id, rows); changed(id); }
 }
-export async function startData() { await Promise.all([loadCompanies(), loadExtra()]); if (mode === "live") { setTimeout(freshen, 4000); setInterval(() => { if (!document.hidden) freshen(); }, 30 * 60000); } }
+export async function startData() { await Promise.all([loadCompanies(), loadExtra()]); if (mode === "live") { const look = async () => { freshen(); for (const id of await refreshCollected()) changed(id, false); }; setTimeout(look, 2500); setInterval(() => { if (!document.hidden) look(); }, 30 * 60000); } }

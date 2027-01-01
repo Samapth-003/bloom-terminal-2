@@ -46,3 +46,21 @@ No build step and no packages to install.
 | `node tools/files.mjs` | Writes the list of files kept for offline use. Run it before every release |
 
 `app/` is the terminal, `functions/` the functions, `shared/` the code they share. The name is set in `app/brand.js`, the list of functions in `app/catalog.js`, Hindi in `app/words/`.
+
+## Figures that collect themselves
+
+`.github/workflows/collect.yml` runs `tools/collect/run.mjs` six times a day and saves what changed in `data/auto`. The terminal reads the newest copy from this repository, so a page does not need to be published again.
+
+| Figures | Source | Terms |
+| --- | --- | --- |
+| Government, state and treasury bill auctions, dollar reserves, bank lending, meeting dates | Reserve Bank of India press releases | Accurate reproduction with the source named; links go to the front page only |
+| Inflation, output, growth | Ministry of Statistics (MoSPI) API | Free |
+| Rupee rates | European Central Bank reference rates, crossed through the euro | Free with the source named |
+| Gold, silver, oil and gas | World Bank and US EIA, through github.com/datasets | PDDL and CC BY 4.0 |
+| News | RBI, SEBI and PIB | Headlines and links |
+
+Older Reserve Bank releases are read a few at a time until 2018 is reached. To read more at once, run the job by hand with a larger number of pages. A source that fails keeps its last good figures and is tried again on the next run.
+
+Share prices, company results, shareholding and option chains are not collected: the exchanges do not allow it. They come from your own broker or from files.
+
+`app/auto-math.js` turns the figures into lists for the functions and studies each calendar year (`#/years`). When the import duty on gold changes, add a line to `functions/15/rules.js` in its own repository.

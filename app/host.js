@@ -2,12 +2,13 @@
  * Gives each function its own place in the terminal: a box to draw in, its saved settings, and the lists it reads.
  * A function starts when it is first opened and then stays ready, so coming back to it is instant and nothing typed is lost.
  */
-import { BloomError } from "../shared/bloom-core.js";
+import { BloomError, formatIST } from "../shared/bloom-core.js";
 import { clear, errorText, h, notice } from "../shared/ui.js";
 import * as data from "./data.js";
 import { mode, prefs } from "./prefs.js";
 import { byId, sourceOf } from "./catalog.js";
 import { correct } from "./splits.js";
+import { collectedInput, origin } from "./auto-data.js";
 import { optionDays } from "./extra.js";
 import { unpack } from "./options-math.js";
 
@@ -72,6 +73,7 @@ async function gather(f) {
   const watched = () => [...new Set([common.chosen, ...prefs.get(`${mode}.watchlist`, []), ...data.companies.groups.filter((g) => g.id !== "BANKS").flatMap((g) => g.members), ...held()].filter((k) => k && data.companies.directory.resolve(k)))];
   await Promise.all(f.inputs.map(async ([name, from]) => {
     if (from === "00") { input[name] = list; return; }
+    if (from === "auto") { if (mode === "live" && !prefs.get(shelf(f.id) + "own", {})?.[name]?.length) input[name] = await collectedInput(f.id, name); return; } // a list the person loaded takes its place
     if (byId(from)?.kind === "analysis") { const made = results(from); if (made[name]?.length) Object.assign(input, Object.fromEntries(Object.entries(made).filter(([, v]) => v?.length))); else missing.push(name); return; }
     if (mode === "sample" && f.ownSample) return; // currencies, commodities and contracts come with their own invented prices
     const asTraded = AS_TRADED.has(f.id), scope = f.scope?.[from], most = f.scope?.most ?? ROOM();
@@ -81,16 +83,33 @@ async function gather(f) {
       const wide = f.scope.narrow ? [] : await data.prices({ days: scope === "recent" ? 25 : 1, asTraded }), deep = names.length ? await data.prices({ instruments: names, asTraded }) : [], whole = new Set(names);
       rows = [...deep, ...wide.filter((r) => !whole.has(r.instrument))];
     } else { rows = await data.records(from); if (from === "01" && !asTraded) rows = correct(rows); }
+    if (mode === "live") rows = await collectedInput(f.id, name, rows);
     if (rows.length > most) rows = rows.slice(0, most);
     input[name] = rows; if (!rows.length) missing.push(name);
   }));
   if (f.id === "13" && mode === "live") { const day = optionDays()[0]; if (day) input.contracts = Object.entries(day.all).flatMap(([k, rows]) => unpack(k, day.at, rows)); else missing.push("contracts"); }
   return { input, missing };
 }
+/** Where the figures on a screen come from, and how new they are. */
+async function credit(p) {
+  const list = mode === "live" ? await origin(p.id) : []; if (!p.main) return;
+  const line = h("p", { class: "small muted t-origin" }, "Collected automatically. ", list.map((s) => [s.name, s.newest && p.id !== "17" ? [", newest ", day(s.newest)] : null, ". "]), h("a", { href: "#/years" }, "Year by year"));
+  if (p.credit) p.credit.remove(); p.credit = list.length ? line : null; if (p.credit) p.main.querySelector(".about")?.after(line);
+}
+/** Says why an empty screen could not fill itself, and what fills it. */
+const EXCHANGE = { "03": "Company results are published on the exchanges' websites, which do not allow automatic collection. Import a file or add a quarter to fill this.", "10": "Shareholding is published on the exchanges' websites, which do not allow automatic collection. Import a file or add a quarter to fill this.", "16": "No public list of supply links was found to collect. Links you add are kept here." };
+function explain(p, f, input, missing) {
+  p.why?.remove(); p.why = null; if (mode !== "live" || !p.main) return;
+  const prices = f.inputs.some(([name, from]) => from === "01" && missing.includes(name)) || (f.id === "13" && missing.includes("contracts"));
+  const text = prices ? "The exchanges do not allow their prices to be collected automatically. Your own broker can fill this screen, or a daily price file." : f.kind === "data" && !input.records?.length ? EXCHANGE[f.id] : null;
+  if (text) p.main.querySelector(".about")?.after(p.why = h("p", { class: "small t-origin" }, text, prices ? [" ", h("a", { href: "#/settings" }, "Connect your broker")] : null));
+}
+const day = (d) => formatIST(`${d}T12:00:00+05:30`).split(",")[0];
 async function feed(p) {
-  const f = byId(p.id), mine = ++p.run; p.old = false;
+  const f = byId(p.id), mine = ++p.run; p.old = false; credit(p).catch((e) => console.error(e));
   const { input, missing } = await gather(f);
   if (mine !== p.run || !p.callback) return;
+  explain(p, f, input, missing);
   const hasMine = f.kind === "data" && (await data.mine(f.id)) > 0;
   p.callback({ input, context: { instrument: common.chosen, theme: document.documentElement.dataset.theme, lang: document.documentElement.lang, mode, canSave: true, missing, hasMine, place: mode === "sample" ? "sample" : hasMine ? "device" : input.records?.length ? "official" : "empty" } });
 }

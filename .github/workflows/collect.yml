@@ -1,0 +1,37 @@
+name: Collect figures
+# Reads official figures, older years included, and saves what changed in data/auto. See tools/collect/run.mjs.
+on:
+  schedule:
+    - cron: "11 1,4,7,10,13,16 * * *"
+  workflow_dispatch:
+    inputs:
+      pages:
+        description: How many old Reserve Bank releases to read at most
+        default: "60"
+  push:
+    branches: [main]
+    paths: ["tools/collect/**", ".github/workflows/collect.yml"]
+permissions:
+  contents: write
+concurrency: collect
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/collect/run.mjs
+        env:
+          PAGES: ${{ inputs.pages || '60' }}
+      - name: Save what changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/auto
+          git diff --cached --quiet && exit 0
+          git commit -m "Collect newest figures"
+          for i in 1 2 3; do git pull --rebase --quiet && git push && exit 0; sleep 5; done
+          exit 1
