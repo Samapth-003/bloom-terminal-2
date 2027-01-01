@@ -63,7 +63,8 @@ function tradingDay() {
 }
 
 /* ---- adding prices ---- */
-const EXCHANGE_FILES = [["NSE", "https://www.nseindia.com/all-reports"], ["BSE", "https://www.bseindia.com/markets/MarketInfo/BhavCopy.aspx"]];
+/** NSE asks for permission before a site links to it, so its addresses are shown as text with a button to copy them. */
+const address = (text) => h("span", { class: "t-address" }, h("code", raw, text), h("button", { type: "button", class: "plain", onclick: async () => { try { await navigator.clipboard.writeText(`https://${text}`); toast("Copied. Paste it in a new tab"); } catch { toast("Select the address and copy it"); } } }, "Copy address"));
 function importer(result) {
   const take = async (files) => {
     if (!files.length) return;
@@ -84,7 +85,10 @@ function priceStep() {
   const result = h("div", { "aria-live": "polite" }), { take, input } = importer(result);
   const el = h("section", { class: "panel t-step", ondragover: (e) => { e.preventDefault(); el.classList.add("over"); }, ondragleave: () => el.classList.remove("over"), ondrop: (e) => { e.preventDefault(); el.classList.remove("over"); take(e.dataTransfer.files); } },
     h("div", { class: "body stack" }, h("div", {}, h("h2", {}, "Add real prices, free"), h("p", { class: "muted" }, "Each evening NSE and BSE publish a file with every share's closing price, called the bhavcopy. Download it, then open it here. It stays on this device. Add several days to get charts.")),
-      h("div", { class: "row" }, EXCHANGE_FILES.map(([n, url]) => h("a", { class: "button", href: url, target: "_blank", rel: "noopener noreferrer" }, `1. Get the ${n} file`)), h("button", { class: "primary", type: "button", onclick: () => input.click() }, "2. Open the file here"), input), result));
+      h("ol", { class: "t-steps" },
+        h("li", {}, h("b", {}, "NSE, every listed share"), address("www.nseindia.com/all-reports"), h("span", { class: "small muted" }, "Choose “CM-UDiFF Common Bhavcopy Final (zip)”.")),
+        h("li", {}, h("b", {}, "BSE, only for companies not on NSE"), h("a", { href: "https://www.bseindia.com/markets/MarketInfo/BhavCopy.aspx", target: "_blank", rel: "noopener noreferrer" }, "Open the BSE page"))),
+      h("div", { class: "row" }, h("button", { class: "primary", type: "button", onclick: () => input.click() }, "Open the file here"), input), result));
   return el;
 }
 
@@ -101,7 +105,7 @@ function indexPanel() {
     clear(tabs, ids.map((g) => h("button", { type: "button", "aria-pressed": String(g === pick), onclick: () => { pick = g; prefs.set(`${mode}.group`, g); el.reload(); } }, groupName(g))));
     const group = data.companies.groups.find((g) => g.id === pick); if (!group) return h("p", { class: "empty" }, "The company list could not be loaded.");
     const quotes = await latestQuotes(), moves = group.members.map((k) => quotes.get(k)?.percent).filter((x) => Number.isFinite(x)), up = moves.filter((x) => x > 0).length, down = moves.filter((x) => x < 0).length;
-    return h("div", { class: "body stack" }, h("p", { class: "small muted" }, moves.length ? `${up} rose, ${down} fell, ${moves.length - up - down} unchanged` : `${group.members.length} companies`, group.asOf ? [". ", `List as of ${formatIST(`${group.asOf}T12:00:00+05:30`).split(",")[0]}`] : null), heat(group.members, quotes), h("div", {}, more(`#/companies/${encodeURIComponent(pick)}`, "Open as a list")));
+    return h("div", { class: "body stack" }, h("p", { class: "small muted" }, `${moves.length ? `${up} rose, ${down} fell, ${moves.length - up - down} unchanged` : `${group.members.length} companies`}${group.asOf ? `. List as of ${formatIST(`${group.asOf}T12:00:00+05:30`).split(",")[0]}` : ""}`), heat(group.members, quotes), h("div", {}, more(`#/companies/${encodeURIComponent(pick)}`, "Open as a list")));
   }, { side: tabs });
   return el;
 }
@@ -124,7 +128,7 @@ function moversPanel() {
 function flowsPanel() {
   return box("Foreign and domestic funds", async () => {
     const all = data.market?.flows() ?? [], days = [...new Set(all.map((f) => f.date))].slice(0, 8), get = (d, who) => all.find((f) => f.date === d && f.who === who)?.net ?? null, cell = (v) => (v === null ? "–" : change(v, formatINRCompact(Math.abs(v), { short: true, decimals: 0 })));
-    if (!days.length) return h("div", { class: "empty" }, "See each day whether foreign investors (FII) were buying or selling. Download the FII and DII file from NSE and open it here, the same way as prices.", h("a", { class: "button", href: "https://www.nseindia.com/reports/fii-dii", target: "_blank", rel: "noopener noreferrer" }, "Get the FII and DII file"), fileButton("Open the file here"));
+    if (!days.length) return h("div", { class: "empty" }, "See each day whether foreign investors (FII) were buying or selling. Download the FII and DII file from NSE and open it here, the same way as prices.", address("www.nseindia.com/reports/fii-dii"), fileButton("Open the file here"));
     return table({ caption: "Net buying by day", rows: days, columns: [{ label: "Day", cell: (d) => dayText(d) }, { label: "Foreign (FII)", right: true, cell: (d) => cell(get(d, "FII")) }, { label: "Domestic (DII)", right: true, cell: (d) => cell(get(d, "DII")) }] });
   });
 }

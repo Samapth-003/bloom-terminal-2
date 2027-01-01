@@ -79,3 +79,8 @@ kbd { font: 650 .6875rem/1 ui-monospace, "SF Mono", Consolas, monospace; letter-
 @media (max-width: 599px) { .t-top .brand { display: none; } .t-search .t-options { position: fixed; top: calc(58px + env(safe-area-inset-top)); left: 8px; right: 8px; } .t-watch svg { display: none; } .t-watch a { grid-template-columns: minmax(0, 1fr) auto; } .toast { bottom: calc(78px + env(safe-area-inset-bottom)); } }
 @media (min-width: 1000px) { table { font-size: .875rem; } th, td { padding-block: 8px; } .t-view button:not(.icon, .star), .t-view .button { min-height: 38px; } }
 .t-view .panel .body { padding: 16px; } .t-view .star { border-color: transparent; background: none; }
+
+/* iPadOS draws date boxes wider than their column unless they may shrink. */
+.place input, .place select, .place textarea { min-width: 0; max-width: 100%; }
+.t-address { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; } .t-address code { overflow-wrap: anywhere; user-select: all; font-size: .9375rem; }
+.t-steps { margin: 0; padding-left: 1.25em; display: grid; gap: 12px; } .t-steps li > * { display: block; width: fit-content; max-width: 100%; } .t-steps .t-address { display: flex; }

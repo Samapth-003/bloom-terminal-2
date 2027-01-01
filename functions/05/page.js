@@ -11,7 +11,7 @@ const numeric = Object.keys(METRICS).filter((k) => METRICS[k][1] !== "text");
 const VIEWS = { Overview: ["price", "marketCap", "size", "pe", "pb", "roe", "debtToEquity"], Results: ["revenue", "profit", "operatingMargin", "netMargin", "salesGrowth", "profitGrowth", "quarterSalesGrowth"], Value: ["pe", "pb", "ps", "evEbitda", "earningsYield", "roce"], Price: ["price", "return1m", "return3m", "return1y", "fromHigh", "above200", "turnover"], Owners: ["promoters", "pledged", "fpi", "fpiChange", "dii"] };
 
 const screen = (ctx) => {
-  const s = ctx.state("screen", { query: PRESETS[0].query, sector: "", sort: "marketCap", descending: true, view: "Overview" }), b = { metric: "roe", op: ">", value: 15 };
+  const s = ctx.state("screen", { ...(ctx.data.input.statements?.length ? { query: PRESETS[0].query, sort: "marketCap" } : { query: "turnover > 5 cr", sort: "turnover" }), sector: "", descending: true, view: "Overview" }), b = { metric: "roe", op: ">", value: 15 };
   const saved = ctx.store.get("saved", []), sectors = ["", ...ctx.data.sectors];
   if (!sectors.includes(s.sector)) s.sector = "";
   const draw = () => {

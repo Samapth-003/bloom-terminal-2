@@ -16,6 +16,8 @@ const PATCHES = {
   "01": [["page.js", "await openMarket({ load: (name) => loadJson(`src/${name}`) })", "terminalMarket ?? { onChange() {} }"],
     ["page.js", `import { openMarket } from "./market.js";`, `import { market as terminalMarket } from "../../app/data.js";`],
     ["page.js", "const loadJson = async (path) => globalThis.BLOOM_FILES?.[path] ?? (await fetch(path)).json();\n", ""]],
+  // With prices alone, start from companies that trade a lot: the quality filter needs results.
+  "05": [["page.js", `{ query: PRESETS[0].query, sector: "", sort: "marketCap"`, `{ ...(ctx.data.input.statements?.length ? { query: PRESETS[0].query, sort: "marketCap" } : { query: "turnover > 5 cr", sort: "turnover" }), sector: ""`]],
   "19": [["page.js", `"On its own, this page keeps messages on your device. To share rooms, run the service and give your team its address and key. Everyone with the key can read and write, and names are typed by the sender, so share the key only with people you trust."`, `"Messages are kept on this device. To pass a discussion on, download it below and send the file. The other person imports it in the same place."`],
     ["page.js", `,\n    h("p", {}, "Inside the Bloom dashboard the server adds the signed-in person's name."))`, `)`]],
   "21": [["page.js", "window.parent !== window", "true"], ["page.js", "isSecureContext && !framed;", "isSecureContext;"],

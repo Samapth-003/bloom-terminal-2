@@ -3,10 +3,15 @@ import { change, clear, h, notice, storage, table, toast } from "./ui.js";
 import { panel, searchBox, symbol } from "./kit.js";
 import * as rules from "./index.js";
 
-/** Places to get the free files. The person opens them; the page never does. */
-const FILES_NSE = "https://www.nseindia.com/all-reports", FILES_BSE = "https://www.bseindia.com/markets/MarketInfo/BhavCopy.aspx";
-const FLOWS_NSE = "https://www.nseindia.com/reports/fii-dii", FLOWS_NSDL = "https://www.fpi.nsdl.co.in/";
+/**
+ * Places to get the free files. The person opens them; the page never does.
+ * NSE's hyperlinking policy asks for written permission before another website links to it, so its addresses are shown as text.
+ */
+const FILES_NSE = "nseindia.com/all-reports", FILES_BSE = "https://www.bseindia.com/markets/MarketInfo/BhavCopy.aspx";
+const FLOWS_NSE = "nseindia.com/reports/fii-dii", FLOWS_NSDL = "https://www.fpi.nsdl.co.in/";
 const link = (href, text) => h("a", { href, target: "_blank", rel: "noopener noreferrer" }, text);
+/** An address to type or copy, not a link. */
+const address = (text) => h("b", { class: "address" }, text);
 const pick = { group: storage.get("01.group", "all"), query: "", key: null };
 const said = { text: null, kind: "" };
 
@@ -35,7 +40,7 @@ function fileButton(market, label, kind = "primary") {
 const steps = (market) => panel("Add real prices, free", h("div", { class: "stack" },
   h("p", {}, "NSE and BSE publish every share's closing price each evening. Their rules do not let Bloom copy it for you, but you can download it for your own use."),
   h("ol", { class: "steps" },
-    h("li", {}, "Open ", link(FILES_NSE, "NSE reports"), " and download “CM-UDiFF Common Bhavcopy Final”. For companies listed only on BSE, also download the equity bhavcopy from ", link(FILES_BSE, "BSE"), "."),
+    h("li", {}, "Go to ", address(FILES_NSE), " and download “CM-UDiFF Common Bhavcopy Final”. For companies listed only on BSE, also download the equity bhavcopy from ", link(FILES_BSE, "BSE"), "."),
     h("li", {}, "Choose the files here. There is no need to unzip them, and you can pick many days at once to get charts.")),
   h("div", { class: "row" }, fileButton(market, "Choose price files")),
   h("p", { class: "small muted" }, "The prices stay in this browser, on this device.")));
@@ -56,7 +61,7 @@ function flowsPanel(market) {
   return panel("Foreign and domestic investors", h("div", { class: "stack" },
     h("p", {}, "Foreign institutions (FII) and Indian institutions (DII) report what they bought and sold in shares each day. These are totals for the whole market, not for one bank or company."),
     dates.length ? table({ caption: "Net buying by day", rows: dates, step: 20, columns: [{ label: "Day", cell: formatDate }, { label: "Foreign (FII), net", right: true, cell: (d) => money(on(d, "FII")) }, { label: "Domestic (DII), net", right: true, cell: (d) => money(on(d, "DII")) }] }) : null,
-    h("p", {}, "Download the day's file from ", link(FLOWS_NSE, "NSE's FII and DII page"), " and add it here. ", link(FLOWS_NSDL, "NSDL"), " also shows which sectors foreign investors hold, including financial services."),
+    h("p", {}, "Download the day's file from ", address(FLOWS_NSE), " and add it here. ", link(FLOWS_NSDL, "NSDL"), " also shows which sectors foreign investors hold, including financial services."),
     h("div", { class: "row" }, fileButton(market, "Add FII and DII file", ""))));
 }
 
@@ -103,7 +108,7 @@ export function companiesView(market, records, context, detail) {
   show(); open();
   return [said.text ? notice(said.text, said.kind) : null, dates.length ? null : steps(market), tabs, summary,
     panel("Companies", [h("div", { class: "pad" }, searchBox("Find a company or symbol", pick.query, (v) => { pick.query = v; show(); })), list], { flush: true, side: dates.length ? h("span", { class: "small muted" }, `Prices of ${formatDate(dates[0])}`) : null }),
-    main, flowsPanel(market), dates.length ? panel("Your price files", h("div", { class: "stack" }, h("p", {}, `${formatNumber(dates.length)} trading ${dates.length === 1 ? "day" : "days"} loaded, from ${formatDate(dates.at(-1))} to ${formatDate(dates[0])}.`), h("p", { class: "small" }, link(FILES_NSE, "Get NSE files"), " · ", link(FILES_BSE, "Get BSE files")),
+    main, flowsPanel(market), dates.length ? panel("Your price files", h("div", { class: "stack" }, h("p", {}, `${formatNumber(dates.length)} trading ${dates.length === 1 ? "day" : "days"} loaded, from ${formatDate(dates.at(-1))} to ${formatDate(dates[0])}.`), h("p", { class: "small" }, "NSE files: ", address(FILES_NSE), " · ", link(FILES_BSE, "Get BSE files")),
       h("div", { class: "row" }, fileButton(market, "Add more price files"), removeButton(market)))) : null,
     h("p", { class: "small muted" }, `Company list of ${formatDate(market.asOf)}. Sources: `, market.sources.map((s, i) => [i ? ", " : "", link(s.url, s.name), ` (${s.licence})`]), ".")];
 }

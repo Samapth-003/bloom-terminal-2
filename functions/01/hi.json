@@ -12,8 +12,6 @@
  "Traded value": "कारोबार का मूल्य",
  "Add real prices, free": "असली भाव जोड़ें, मुफ़्त",
  "NSE and BSE publish every share's closing price each evening. Their rules do not let Bloom copy it for you, but you can download it for your own use.": "NSE और BSE हर शाम सभी शेयरों के बंद भाव प्रकाशित करते हैं। उनके नियम Bloom को इन्हें आपके लिए कॉपी करने की अनुमति नहीं देते, पर आप अपने उपयोग के लिए इन्हें डाउनलोड कर सकते हैं।",
- "Open ": "खोलें: ",
- "NSE reports": "NSE रिपोर्ट",
  " and download “CM-UDiFF Common Bhavcopy Final”. For companies listed only on BSE, also download the equity bhavcopy from ": " और “CM-UDiFF Common Bhavcopy Final” डाउनलोड करें। केवल BSE पर सूचीबद्ध कंपनियों के लिए इक्विटी भावकॉपी यहाँ से भी डाउनलोड करें: ",
  "Choose the files here. There is no need to unzip them, and you can pick many days at once to get charts.": "फ़ाइलें यहाँ चुनें। इन्हें अनज़िप करने की ज़रूरत नहीं है, और चार्ट के लिए आप एक साथ कई दिनों की फ़ाइलें चुन सकते हैं।",
  "Choose price files": "भाव की फ़ाइलें चुनें",
@@ -27,7 +25,6 @@
  "Domestic (DII), net": "घरेलू (DII), शुद्ध",
  "Net buying by day": "हर दिन की शुद्ध खरीद",
  "Download the day's file from ": "दिन की फ़ाइल यहाँ से डाउनलोड करें: ",
- "NSE's FII and DII page": "NSE का FII और DII पेज",
  " and add it here. ": " और यहाँ जोड़ें। ",
  " also shows which sectors foreign investors hold, including financial services.": " यह भी दिखाता है कि विदेशी निवेशकों का पैसा किन क्षेत्रों में है, जिनमें वित्तीय सेवाएँ भी हैं।",
  "Add FII and DII file": "FII और DII फ़ाइल जोड़ें",
@@ -42,7 +39,6 @@
  "There is no price for this company yet. Add a price file first.": "इस कंपनी का भाव अभी नहीं है। पहले भाव की फ़ाइल जोड़ें।",
  "Prices are as they were on the day. They are not adjusted for splits and bonuses.": "भाव उसी दिन के हैं। इन्हें स्प्लिट और बोनस के लिए समायोजित नहीं किया गया है।",
  "Your price files": "आपकी भाव फ़ाइलें",
- "Get NSE files": "NSE फ़ाइलें लें",
  "Get BSE files": "BSE फ़ाइलें लें",
  "Delete my price files": "मेरी भाव फ़ाइलें हटाएँ",
  "Press again to delete": "हटाने के लिए फिर दबाएँ",
@@ -59,5 +55,7 @@
  "3 months": "3 महीने",
  "1 year": "1 साल",
  "All": "सभी",
- "Your data": "आपका डेटा"
+ "Your data": "आपका डेटा",
+ "Go to ": "यहाँ जाएँ: ",
+ "NSE files: ": "NSE फ़ाइलें: "
 }

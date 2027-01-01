@@ -30,3 +30,4 @@
 .fn-01 .steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
 .fn-01 button.company { display: grid; justify-content: start; justify-items: start; gap: 0; text-align: left; padding: 4px 8px; margin: -6px -8px; font-weight: 400; min-width: 150px; }
 .fn-01 button.company span { color: var(--muted); font-size: .875rem; }
+.fn-01 .address { overflow-wrap: anywhere; user-select: all; }
