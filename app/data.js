@@ -46,7 +46,7 @@ if (channel) channel.onmessage = (e) => { if (typeof e.data === "string") change
 export const onChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 
 /* ---- companies and prices ---- */
-export const companies = { list: [], groups: [], directory: createDirectory([]), asOf: null, sources: [] };
+export const companies = { list: [], groups: [], directory: createDirectory([]), asOf: null, sources: [], renamed: new Map() };
 /** The price store of function 01. It reads the exchanges' own end-of-day files and keeps them in this browser. */
 export let market = null;
 async function loadCompanies() {
@@ -62,7 +62,7 @@ async function loadCompanies() {
 function fill(found) {
   const extra = mode === "live" ? [["NSE:NIFTY 50", "Nifty 50"], ["BSE:SENSEX", "Sensex"], ["NSE:NIFTY BANK", "Nifty Bank"]].filter(([k]) => !found.companies.some((c) => c.key === k)).map(([key, name]) => ({ key, name, kind: "index", listings: [key] })) : [];
   const list = [...extra, ...found.companies].map((c) => ({ isin: null, sector: null, aliases: [], ...c, listings: c.listings ?? [c.key] }));
-  Object.assign(companies, { list, groups: found.groups ?? [], directory: createDirectory(list), asOf: found.asOf ?? companies.asOf, sources: found.sources ?? companies.sources });
+  Object.assign(companies, { renamed: new Map(found.companies.filter((c) => c.symbol).map((c) => [c.key, c.symbol])), list, groups: found.groups ?? [], directory: createDirectory(list), asOf: found.asOf ?? companies.asOf, sources: found.sources ?? companies.sources });
 }
 export const groupsOf = (key) => companies.groups.filter((g) => g.members.includes(key)).map((g) => g.id);
 

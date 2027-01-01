@@ -12,6 +12,8 @@ const FLOWS_NSE = "nseindia.com/reports/fii-dii", FLOWS_NSDL = "https://www.fpi.
 const link = (href, text) => h("a", { href, target: "_blank", rel: "noopener noreferrer" }, text);
 /** An address to type or copy, not a link. */
 const address = (text) => h("b", { class: "address" }, text);
+/** What the company is called on the exchange today. */
+const nowCalled = (c) => c.symbol ?? symbol(c.key);
 const pick = { group: storage.get("01.group", "all"), query: "", key: null };
 const said = { text: null, kind: "" };
 
@@ -83,13 +85,13 @@ export function companiesView(market, records, context, detail) {
     clear(summary, moved.length ? h("p", {}, `On ${formatDate(dates[0])}, ${formatNumber(up)} rose, ${formatNumber(down)} fell and ${formatNumber(moved.length - up - down)} did not change.`) : null,
       group ? h("p", { class: "small muted" }, `Members on ${formatDate(group.asOf)}. ${group.source.name}.`) : null);
     const q = pick.query.trim().toUpperCase();
-    const rank = (c) => { const s = c.listings.map(symbol), n = c.name.toUpperCase(); return s.includes(q) ? 0 : s.some((x) => x.startsWith(q)) ? 1 : n.startsWith(q) ? 2 : n.includes(q) || s.some((x) => x.includes(q)) || c.isin === q || c.sector?.toUpperCase().includes(q) ? 3 : 9; };
+    const rank = (c) => { const s = c.listings.map(symbol), n = c.name.toUpperCase(); return s.includes(q) ? 0 : s.some((x) => x.startsWith(q)) ? 1 : n.startsWith(q) ? 2 : n.includes(q) || s.some((x) => x.includes(q)) || c.isin === q || c.formerly?.toUpperCase().includes(q) || c.sector?.toUpperCase().includes(q) ? 3 : 9; };
     const match = (from) => from.map((c) => [rank(c), c]).filter(([r]) => r < 9).sort((a, b) => a[0] - b[0]).map(([, c]) => c);
     // A company outside the chosen group is still found.
     let rows = q ? match(mine) : mine;
     if (!rows.length && q) rows = match(companies);
     clear(list, table({ caption: "Companies", rows, step: 50, empty: "No company matches.", columns: [
-      { label: "Company", sort: (c) => c.name, cell: (c) => h("button", { type: "button", class: "plain company", "aria-pressed": String(c.key === pick.key), onclick: () => { pick.key = c.key; for (const b of list.querySelectorAll(".company")) b.setAttribute("aria-pressed", "false"); open(); main.scrollIntoView({ block: "start" }); } }, h("b", {}, symbol(c.key)), h("span", {}, c.name)) },
+      { label: "Company", sort: (c) => c.name, cell: (c) => h("button", { type: "button", class: "plain company", "aria-pressed": String(c.key === pick.key), onclick: () => { pick.key = c.key; for (const b of list.querySelectorAll(".company")) b.setAttribute("aria-pressed", "false"); open(); main.scrollIntoView({ block: "start" }); } }, h("b", {}, nowCalled(c)), h("span", {}, c.name)) },
       { label: "Price", right: true, sort: (c) => quotes.get(c.key)?.price, cell: (c) => formatINR(quotes.get(c.key)?.price) },
       { label: "Change", right: true, sort: (c) => quotes.get(c.key)?.changePercent, cell: (c) => { const v = quotes.get(c.key)?.changePercent ?? null; return v === null ? "–" : change(v, formatPercent(v)); } },
       { label: "Traded value", right: true, sort: (c) => { const x = quotes.get(c.key); return x?.volume ? x.volume * x.price : null; }, cell: (c) => { const x = quotes.get(c.key); return x?.volume ? formatINRCompact(x.volume * x.price) : "–"; } },
@@ -100,7 +102,7 @@ export function companiesView(market, records, context, detail) {
     if (!c) return clear(main);
     const quote = quotes.get(c.key), own = groups.filter((g) => members.get(g.id).has(c.key));
     const mine = records.filter((r) => market.find(r.instrument)?.key === c.key).map((r) => ({ ...r, instrument: c.key }));
-    const about = panel(c.name, h("dl", { class: "facts" }, [["Listed as", c.listings.map((k) => k.replace(":", " ")).join(", ")], ["ISIN", c.isin ?? "–"], c.sector && ["Sector", c.sector], own.length && ["In", own.map((g) => g.name).join(", ")]].filter(Boolean).map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))));
+    const about = panel(c.name, h("dl", { class: "facts" }, [["Listed as", c.listings.map((k) => k.replace(":", " ")).join(", ")], ["ISIN", c.isin ?? "–"], c.formerly && ["Before", c.formerly], c.sector && ["Sector", c.sector], own.length && ["In", own.map((g) => g.name).join(", ")]].filter(Boolean).map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))));
     const every = [...new Map([...market.records({ instruments: [c.key] }), ...mine].map((r) => [`${r.at} ${r.uid}`, r])).values()].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
     return clear(main, about, quote && every.length ? detail(every, c.key, rules.summarize(every)[c.key]) : notice("There is no price for this company yet. Add a price file first."),
       every.length > 1 ? h("p", { class: "small muted" }, "Prices are as they were on the day. They are not adjusted for splits and bonuses.") : null);

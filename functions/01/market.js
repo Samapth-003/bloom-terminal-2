@@ -13,6 +13,16 @@ export const issuerOf = (isin) => (isin ? isin.slice(0, 7) : null);
 /** INE + issuer + 01: fully paid ordinary shares. Funds (INF), trusts, rights and debentures have other codes. */
 const isShare = (isin) => isIsin(isin) && isin.startsWith("INE") && isin.slice(7, 9) === "01";
 
+/** "HDFC BANK LIMITED" becomes "HDFC Bank Limited". Short words that are not initials, and long words that are. */
+const WORDS = new Set("AND THE OF OIL TEA SUN ONE STAR AIR GAS NEW TIME CITY LIFE LAND GOLD HOME RAJ BOX CAR BIO DAY RAIN EASY DATA PIPE WIRE TUBE CELL CARD FARM FOOD CROP TREE ROSE MAX SEA DYE EGG ICE EYE OAK ART WIN SKY FIVE COOK YES RAM SRI LAL JET ARO ZEN ACE PAGE PARK".split(" "));
+const INITIALS = new Set("IDFC ICICI BASF CESC IFCI IDBI IIFL ITDC KIOCL MOIL ICRA IRFC IRCTC IRCON BEML CEAT NIIT INOX ESAB ESAF ELGI EIH GAIL SAIL NACL NELCO MOSCHIP RITES HUDCO BHEL AGI ABB ACC IOL ITI ITC AIA AKI CIE DAM IRB UCO UPL UTI IFB IFGL DCB IOL MIC NIBE ACS AMC ADF EMS EPL LIC IVP TIL UFO HEG SEL EKI KEI EFC AUM IG IT UP AU OM II III IV".split(" "));
+export const tidy = (name) => name.trim().replace(/\s+/g, " ").replace(/[A-Za-z']+/g, (w, at) => {
+  if (w !== w.toUpperCase()) return w;
+  if (w === "AND" || w === "OF" || (w === "THE" && at)) return w.toLowerCase();
+  if (w === "OM") return "Om";
+  return INITIALS.has(w) || (!WORDS.has(w) && (w.length < 4 || !/[AEIOUY]/.test(w))) && w !== "LTD" && w !== "CO" ? w : w[0] + w.slice(1).toLowerCase();
+});
+
 /* ------------------------------------------------------------------ files */
 
 /** The CSV files inside a .zip, without any library. */
@@ -106,6 +116,7 @@ export function readFlows(table) {
 /**
  * The bundled list joined with what the loaded files contain. One entry per company, never one per listing:
  * the issuer part of the ISIN says that NSE:RELIANCE and BSE:500325 are the same company.
+ * A company renamed since the list was made keeps its key, and gets its present `symbol` and name, and `formerly`.
  */
 export function joinCompanies(base, days) {
   const list = base.map((c) => ({ ...c, listings: [...c.listings], aliases: [...(c.aliases ?? [])] }));
@@ -113,12 +124,15 @@ export function joinCompanies(base, days) {
   for (const c of list) { if (c.isin) byIssuer.set(issuerOf(c.isin), c); for (const k of [...c.listings, ...c.aliases]) byKey.set(k, c); }
   // NSE first, so that a company on both exchanges gets its NSE symbol as its key. Newest first, so that names are current.
   const order = [...days].sort((a, b) => (a.exchange === b.exchange ? (a.date < b.date ? 1 : -1) : a.exchange === "NSE" ? -1 : 1));
-  for (const { exchange, rows } of order) for (const [isin, symbol, name] of rows) {
+  const newest = order[0]?.exchange === "NSE" ? order[0] : null, trading = new Set(newest?.rows.map((r) => r[1]));
+  for (const day of order) for (const [isin, symbol, name] of day.rows) {
+    const { exchange } = day;
     const key = `${exchange}:${symbol}`, issuer = issuerOf(isin);
     let c = (issuer && byIssuer.get(issuer)) || byKey.get(key);
-    if (!c) { c = { key, name, isin, listings: [], aliases: [] }; list.push(c); }
+    if (!c) { c = { key, name: tidy(name), isin, listings: [], aliases: [] }; list.push(c); }
     if (issuer && !byIssuer.has(issuer)) byIssuer.set(issuer, c);
     if (!c.isin && isin) c.isin = isin;
+    if (day === newest && !c.symbol && c.key.startsWith("NSE:") && c.key !== key && !trading.has(c.key.slice(4))) Object.assign(c, { symbol, name: tidy(name), formerly: `${c.key.slice(4)}, ${c.name}` });
     if (!byKey.has(key)) { c.listings.push(key); byKey.set(key, c); }
   }
   return { list, byKey, byIssuer };

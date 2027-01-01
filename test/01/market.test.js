@@ -46,6 +46,13 @@ test("a split changes the ISIN but not the company", () => {
   const { list } = joinCompanies(small.companies, [{ date: "2027-01-05", exchange: "NSE", rows: [["INE062A01038", "SBIN", "STATE BANK"]] }]);
   assert.equal(list.length, 1);
 });
+test("a renamed company keeps its key and shows its present symbol and name", () => {
+  const rows = [["INE062A01020", "SBINEW", "STATE BANK NEW LTD"]];
+  const [c] = joinCompanies(small.companies, [{ date: "2027-01-05", exchange: "NSE", rows }]).list;
+  assert.deepEqual([c.key, c.symbol, c.name, c.formerly], ["NSE:SBIN", "SBINEW", "State Bank New Ltd", "SBIN, State Bank of India"]);
+  const [same] = joinCompanies(small.companies, [{ date: "2027-01-05", exchange: "NSE", rows: [...rows, ["INE062A01020", "SBIN", "X"]] }]).list;
+  assert.equal(same.symbol, undefined);
+});
 test("a company found only on BSE is added, and funds and bonds are not", async () => {
   const m = await open();
   await m.importFiles([file("b.csv", csv(bse("INE04BE01011", "544001", 110), bse("INF204KB14I2", "590103", 100), bse("INE002A08534", "900001", 100)))]);

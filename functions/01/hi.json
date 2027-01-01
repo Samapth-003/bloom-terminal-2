@@ -34,6 +34,7 @@
  "Members on {date}. {source}.": "{date} के सदस्य। {source}।",
  "Prices of {date}": "{date} के भाव",
  "Listed as": "सूचीबद्ध",
+ "Before": "पहले",
  "Sector": "क्षेत्र",
  "In": "समूह",
  "There is no price for this company yet. Add a price file first.": "इस कंपनी का भाव अभी नहीं है। पहले भाव की फ़ाइल जोड़ें।",

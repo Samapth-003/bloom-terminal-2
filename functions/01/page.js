@@ -37,7 +37,7 @@ function detail(ws, instrument, q) {
   renew();
   const timer = setInterval(() => (state.isConnected ? renew() : clearInterval(timer)), 20000);
   const last = ws.records.find((r) => r.instrument === instrument);
-  return panel(symbol(instrument), h("div", { class: "stack" },
+  return panel(market.find(instrument)?.symbol ?? symbol(instrument), h("div", { class: "stack" },
     h("div", { class: "row" }, h("strong", { class: "price num" }, money(instrument, q.last)), q.change === null ? null : change(q.change, `${INDEX.test(instrument) ? formatNumber(q.change, 2) : signed(q.change)} (${formatPercent(q.changePercent)})`)),
     box, facts([["Open", money(instrument, q.open)], ["High", money(instrument, q.high)], ["Low", money(instrument, q.low)], ["Previous close", money(instrument, q.previousClose)], ["Volume", units(q.volume)], q.vwap !== null && ["Average price (VWAP)", money(instrument, q.vwap)],
       last.upperCircuit && ["Upper circuit", money(instrument, last.upperCircuit)], last.lowerCircuit && ["Lower circuit", money(instrument, last.lowerCircuit)], ["Session", formatDate(q.session)]]),

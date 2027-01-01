@@ -1,5 +1,5 @@
 self.BLOOM_FILES = {
- "version": "730b1f643024",
+ "version": "df942184db5e",
  "list": [
   "./",
   "app/boot.js",

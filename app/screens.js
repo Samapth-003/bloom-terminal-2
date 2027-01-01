@@ -9,7 +9,8 @@ import { dailyCloses, groupBy, intraday, quarterly, quoteOf, upcoming } from "./
 import { NAME, VERSION } from "./brand.js";
 import { mode, prefs, setTheme, theme } from "./prefs.js";
 
-export const symbolOf = (key) => key.slice(key.indexOf(":") + 1);
+/** The symbol in use today. A renamed company keeps its first key, so saved records still fit. */
+export const symbolOf = (key) => data.companies.renamed.get(key) ?? key.slice(key.indexOf(":") + 1);
 export const nameOf = (key) => data.companies.directory.resolve(key)?.name ?? symbolOf(key);
 export const companyLink = (key) => `#/c/${encodeURIComponent(key)}`;
 const isIndex = (key) => data.companies.directory.resolve(key)?.kind === "index";
