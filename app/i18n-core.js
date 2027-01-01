@@ -11,7 +11,8 @@ const ONLY_VALUES = /^[\s\d₹.,:%+\-−–—()/×x*▲▼↑↓★☆=<>'"]*$/
 /** Builds a translator from { "English": "हिन्दी" }. Pure, so it can be tested without a page. */
 export function createTranslator(dictionary) {
   const exact = new Map(), first = new Map(), loose = [], cache = new Map();
-  for (const [en, hi] of Object.entries(dictionary)) {
+  for (let [en, hi] of Object.entries(dictionary)) {
+    en = en.trim(); hi = hi.trim();
     if (!/\{\w+\}/.test(en)) { exact.set(en, hi); continue; }
     const names = [], literal = en.split(/\{\w+\}/), re = en.replace(/\{(\w+)\}|[.*+?^${}()|[\]\\]/g, (m, n) => (n !== undefined ? (names.push(n), "([\\s\\S]+?)") : `\\${m}`));
     const p = { re: new RegExp(`^${re}$`), names, hi, stop: /[.:,]$/.test(en), weight: literal.join("").length, hold: literal.reduce((a, b) => (b.trim().length > a.length ? b.trim() : a), "") };
@@ -39,7 +40,7 @@ export function createTranslator(dictionary) {
     }
     return null;
   };
-  const SENTENCES = [[/(?<=[.?!]) (?=\S)/, " "], ["\n", "\n"], [". ", "। "]], LISTS = [[": ", ": "], ["; ", "; "], [" · ", " · "], [", ", ", "]];
+  const SENTENCES = [[/(?<=[.?!]) (?=\S)/, " "], ["\n", "\n"], [". ", "। "], [": ", ": "]], LISTS = [["; ", "; "], [" · ", " · "], [", ", ", "]];
   function find(s, depth = 0) {
     if (!s || ONLY_VALUES.test(s)) return s;
     const hit = exact.get(s); if (hit !== undefined) return hit;

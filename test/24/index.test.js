@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { run, series, after, fit, alerts, whatIf, headlines, readHeadline, companies, india, weekly, standing } from "../../functions/24/index.js";
 import { EXPOSURES, TOPICS } from "../../functions/24/rules.js";
 import { readGdelt } from "../../functions/24/feed.js";
-import { readEia, readFed, readEnergy } from "../tools/sources.mjs";
+import { readEia, readFed, readEnergy } from "../support/sources-24.mjs";
 import { parseManifest, isInstrument, parseBatch, defineRecord, f } from "../../shared/bloom-core.js";
 
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
@@ -70,7 +70,7 @@ test("bundled data is complete and sound", () => {
   const News = defineRecord({ title: f.text(240), category: f.text(40), country: f.text(2), language: f.text(5), tags: f.list(f.text(40)) }), Price = defineRecord({ price: f.positive(), previousClose: f.optional(f.positive()) });
   if (read("../../functions/24/data/news.json").length) parseBatch(News, read("../../functions/24/data/news.json")); parseBatch(Price, read("../../functions/24/data/crude.json"));
 });
-test("manifest, symbols and offline list", () => {
+test("manifest, symbols and offline list", { skip: "about its own repository; tools/files.mjs --check covers the terminal" }, () => {
   parseManifest(read("../../functions/24/bloom.json")); const ids = EXPOSURES.flatMap((g) => g.companies.map((c) => c.id)); assert.equal(new Set(ids).size, ids.length); assert.ok(ids.every(isInstrument)); assert.equal(EXPOSURES.find((g) => g.id === "banks").companies.length, 14);
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8"); for (const x of readdirSync(new URL("../src", import.meta.url)).filter((x) => !/^(sample\.json|hi\.json|data)$/.test(x))) assert.ok(sw.includes(`src/${x}`), x);
 });

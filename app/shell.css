@@ -84,3 +84,4 @@ kbd { font: 650 .6875rem/1 ui-monospace, "SF Mono", Consolas, monospace; letter-
 .place input, .place select, .place textarea { min-width: 0; max-width: 100%; }
 .t-address { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; } .t-address code { overflow-wrap: anywhere; user-select: all; font-size: .9375rem; }
 .t-steps { margin: 0; padding-left: 1.25em; display: grid; gap: 12px; } .t-steps li > * { display: block; width: fit-content; max-width: 100%; } .t-steps .t-address { display: flex; }
+.t-steps .t-address button { padding-inline: 0; }

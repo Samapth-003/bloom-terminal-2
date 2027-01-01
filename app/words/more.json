@@ -251,5 +251,19 @@
 "Choose “CM-UDiFF Common Bhavcopy Final (zip)”.": "“CM-UDiFF Common Bhavcopy Final (zip)” चुनें।",
 "BSE, only for companies not on NSE": "BSE, केवल उन कंपनियों के लिए जो NSE पर नहीं हैं",
 "Open the BSE page": "BSE का पेज खोलें",
-"Open the file here": "फ़ाइल यहाँ खोलें"
+"Open the file here": "फ़ाइल यहाँ खोलें",
+"See more": "और देखें",
+"NSE files:": "NSE की फ़ाइलें:",
+"Above 0: same direction. Below 0: opposite. Near 0: no link": "0 से ऊपर: एक ही दिशा। 0 से नीचे: उलटी दिशा। 0 के पास: कोई संबंध नहीं",
+"Any of: {0}": "इनमें से कोई: {0}",
+"All of: {0}": "ये सभी: {0}",
+"Without: {0}": "इनके बिना: {0}",
+"Above 0: same direction": "0 से ऊपर: एक ही दिशा",
+"Below 0: opposite": "0 से नीचे: उलटी दिशा",
+"Near 0: no link": "0 के पास: कोई संबंध नहीं",
+"{0} g": "{0} ग्राम",
+"{0} kg": "{0} किलो",
+"Rupees for {0}": "{0} के रुपये",
+"A 10% rise in world crude could raise inflation by about 0.20 percentage points.": "विश्व कच्चे तेल में 10% की बढ़त महँगाई को लगभग 0.20 प्रतिशत अंक बढ़ा सकती है।",
+"Quarterly data, 2009-10 to 2023-24.": "तिमाही आँकड़े, 2009-10 से 2023-24।"
 }
