@@ -8,6 +8,8 @@ import * as data from "./data.js";
 import { mode, prefs } from "./prefs.js";
 import { byId, sourceOf } from "./catalog.js";
 import { correct } from "./splits.js";
+import { optionDays } from "./extra.js";
+import { unpack } from "./options-math.js";
 
 const places = new Map();
 const shelf = (id) => `${mode}.${id}.`;
@@ -40,7 +42,7 @@ export function placeOf(id) {
     removeMine: () => data.removeMine(id),
     unreadAlerts(count) { dispatchEvent(new CustomEvent("bloom:unread", { detail: count })); },
     /** The address where the list behind an input is added, or null when the tool keeps it itself. */
-    feeds(input) { const from = sourceOf(id, input); return from && byId(from)?.kind === "data" ? `#/f/${from}` : null; },
+    feeds(input) { if (id === "13" && input === "contracts" && mode === "live") return "#/options"; const from = sourceOf(id, input); return from && byId(from)?.kind === "data" ? `#/f/${from}` : null; },
     tabs: { initial: () => p.tab ?? prefs.get(shelf(id) + "tab", ""), changed(tab) { p.tab = tab; prefs.set(shelf(id) + "tab", tab); }, listen(fn) { p.openTab = fn; } },
   };
 }
@@ -82,6 +84,7 @@ async function gather(f) {
     if (rows.length > most) rows = rows.slice(0, most);
     input[name] = rows; if (!rows.length) missing.push(name);
   }));
+  if (f.id === "13" && mode === "live") { const day = optionDays()[0]; if (day) input.contracts = Object.entries(day.all).flatMap(([k, rows]) => unpack(k, day.at, rows)); else missing.push("contracts"); }
   return { input, missing };
 }
 async function feed(p) {
@@ -92,7 +95,10 @@ async function feed(p) {
   p.callback({ input, context: { instrument: common.chosen, theme: document.documentElement.dataset.theme, lang: document.documentElement.lang, mode, canSave: true, missing, hasMine, place: mode === "sample" ? "sample" : hasMine ? "device" : input.records?.length ? "official" : "empty" } });
 }
 function later(p) { p.old = true; if (!p.callback || !(p.shown || p.always)) return; p.timer ??= setTimeout(() => { p.timer = null; feed(p).catch((e) => console.error(e)); }, 300); }
-data.onChange((id) => { for (const p of places.values()) { const f = byId(p.id); if (p.id === id || f?.inputs.some(([, from]) => from === id || (from === "00" && id === "01"))) later(p); } });
+data.onChange((id) => { for (const p of places.values()) { const f = byId(p.id);
+  // Prices that move every few seconds must not redraw a form someone is filling in. Only the alerts follow them; the rest take them when next opened.
+  if (id === "live") { if (f?.inputs.some(([, from]) => from === "01")) { if (p.id === "21") later(p); else p.old = true; } continue; }
+  if (id === "options") { if (p.id === "13") later(p); continue; } if (p.id === id || f?.inputs.some(([, from]) => from === id || (from === "00" && id === "01"))) later(p); } });
 
 function style(id) {
   return new Promise((done) => {

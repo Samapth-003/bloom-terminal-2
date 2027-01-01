@@ -1,5 +1,5 @@
 /** Banks on one screen: the day's moves, the year's range, and what foreign funds did. */
-import { formatINRCompact, formatNumber, formatPercent } from "../shared/bloom-core.js";
+import { formatINRCompact, formatIST, formatNumber, formatPercent, istDate } from "../shared/bloom-core.js";
 import { change, clear, h, table } from "../shared/ui.js";
 import * as data from "./data.js";
 import { averageMoves, groupBy, trail, withFlows } from "./market-math.js";
@@ -27,7 +27,7 @@ export function banksScreen({ leave }) {
   const today = box("Today's moves", async () => {
     const { members, trails, quotes, newest } = await load(); if (!trails.size) return nothing();
     const now = members.filter((k) => trails.get(k)?.date === newest && quotes.get(k)?.percent != null).map((k) => quotes.get(k).percent), fact = (t, v) => h("div", {}, h("dt", {}, t), h("dd", {}, v));
-    return h("div", { class: "body stack" }, h("p", { class: "small muted" }, `Closing prices of ${dayText(newest)}`),
+    return h("div", { class: "body stack" }, h("p", { class: "small muted" }, data.liveAt() && istDate(data.liveAt()) === newest ? `Live from your broker, ${formatIST(data.liveAt(), "time")}` : `Closing prices of ${dayText(newest)}`),
       h("dl", { class: "t-eco" }, fact("Banks that rose", formatNumber(now.filter((x) => x > 0).length)), fact("Banks that fell", formatNumber(now.filter((x) => x < 0).length)), fact("Average move", now.length ? move(now.reduce((a, b) => a + b, 0) / now.length) : "–")), heat(members, quotes),
       h("p", { class: "small muted" }, "The average counts every bank equally, so it differs from the index."));
   });
@@ -59,6 +59,6 @@ export function banksScreen({ leave }) {
       { label: "Low to high", sort: (k) => t(k)?.place, cell: (k) => range(t(k)) }] }), h("p", { class: "small muted t-foot" }, "Volume compares the day with the 20 days before it, so 2× is twice as busy. Low to high shows where the price stands within the range of the year.")];
   });
   const boxes = [today, edges, funds, every], again = () => { ready = null; draw(); for (const b of boxes) b.reload(); };
-  draw(); leave(data.onChange((id) => (id === "01" || id === "00") && again()));
+  draw(); leave(data.onChange((id) => { if (id === "01" || id === "00") again(); if (id === "live") { ready = null; today.reload(); every.reload(); } }));
   return [h("h1", {}, groupName(ids[0])), seg, h("div", { class: "t-cols" }, h("div", { class: "col" }, today, mode === "live" ? edges : null), h("div", { class: "col" }, mode === "live" ? funds : edges)), every];
 }

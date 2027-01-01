@@ -29,6 +29,13 @@ export const FUNCTIONS = [
   data("19", "CHAT", "Team messages", "share", "room discuss चर्चा संदेश", { immutable: true }),
   item("22", "XLS", "Excel and API", "share", "export csv spreadsheet download एक्सेल", { inputs: [["quotes", "01"], ["news", "02"], ["statements", "03"], ["economy", "09"], ["ownership", "10"], ["research", "11"], ["supplyChain", "16"], ["events", "17"]], scope: { most: 100000 } }),
 ];
+/** Screens that belong to the terminal itself rather than to one function. */
+export const SCREENS = [
+  { code: "BANK", href: "#/banks", title: "Bank Nifty", group: "markets", words: "bank nifty banknifty बैंक", about: "Every bank's day, its year's range, and what foreign funds did." },
+  { code: "SHOCK", href: "#/shock", title: "Crude oil shock test", group: "markets", words: "crude oil shock brent jump कच्चा तेल झटका", about: "What each share did when crude jumped or fell." },
+  { code: "OI", href: "#/options", title: "Options activity", group: "setup", words: "open interest put call ratio max pain bank nifty options ओपन इंटरेस्ट विकल्प", about: "Where Bank Nifty and Nifty contracts are open, and what changed." },
+  { code: "TEST", href: "#/tester", title: "Strategy tester", group: "setup", words: "backtest rule strategy test रणनीति परीक्षण", about: "How a buy and sell rule would have done on past prices." },
+];
 export const byId = (id) => FUNCTIONS.find((f) => f.id === id);
 /** Input names the analysis tools use for lists that live in a data function. */
 export const sourceOf = (id, input) => byId(id)?.inputs.find(([name]) => name === input)?.[1] ?? null;

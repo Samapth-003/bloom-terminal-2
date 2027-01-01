@@ -406,7 +406,7 @@ main.append(...[
         check(true);
       }, h("div", { class: "form-grid" }, Object.entries(FEEDS).map(([k, v]) => h("label", {}, v, addresses[k])), h("label", {}, "Key, not saved", keyInput), h("label", {}, "Check every", every)), h("div", {}, h("button", { type: "button", "data-go": true }, "Connect")))))),
   section("Notifications", null, h("div", { class: "body stack" }, notifyText, h("div", {}, notifyButton), h("label", { class: "check" }, quietOn, "Quiet hours"), quietTimes,
-    h("p", { class: "muted small" }, "For alerts when this page is closed, run the Bloom watcher on a computer that stays on. It can send to Telegram. The steps are in the project's README.")))].filter(Boolean));
+    h("p", { class: "muted small" }, "For alerts on Telegram when the browser is closed, open Settings in the terminal on your own computer.")))].filter(Boolean));
 
 /* ----------------------------------------------------------------- start */
 

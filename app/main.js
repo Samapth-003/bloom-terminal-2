@@ -2,7 +2,11 @@
 import { formatIST, formatNumber, formatPercent } from "../shared/bloom-core.js";
 import { change, clear, h, mark, notice } from "../shared/ui.js";
 import { NAME, SHORT } from "./brand.js";
-import { FUNCTIONS, GROUPS, byId } from "./catalog.js";
+import { FUNCTIONS, GROUPS, SCREENS as EXTRA, byId } from "./catalog.js";
+import { startLocal } from "./local.js";
+import { optionsScreen } from "./options.js";
+import { shockScreen } from "./shock.js";
+import { testerScreen } from "./tester.js";
 import * as data from "./data.js";
 import { choose, chosen, hide, keepRunning, show, startHost } from "./host.js";
 import { getLang, say, setLang, startLanguage } from "./i18n.js";
@@ -15,8 +19,8 @@ const PATHS = { bank: "M3 9l9-5 9 5zM5 9v8M10 9v8M14 9v8M19 9v8M3 20h18", home: 
 const icon = (name) => h("svg", { class: "t-icon", viewBox: "0 0 24 24", "aria-hidden": "true" }, h("path", { d: PATHS[name] }));
 const raw = { translate: "no" };
 const MENU = [["#/", "home", "Home"], ["#/companies", "companies", "Companies"], ["#/functions", "functions", "All functions"], ["#/f/21", "alerts", "Alerts"], ["#/settings", "settings", "Settings"]];
-const SCREENS = { "": homeScreen, banks: banksScreen, companies: companiesScreen, c: companyScreen, functions: functionsScreen, settings: settingsScreen };
-const CODES = new Map([...FUNCTIONS.map((f) => [f.code, `#/f/${f.id}`]), ["HOME", "#/"], ["BANK", "#/banks"], ["ALL", "#/companies"], ["MENU", "#/functions"], ["SET", "#/settings"]]);
+const SCREENS = { "": homeScreen, banks: banksScreen, options: optionsScreen, shock: shockScreen, tester: testerScreen, companies: companiesScreen, c: companyScreen, functions: functionsScreen, settings: settingsScreen };
+const CODES = new Map([...FUNCTIONS.map((f) => [f.code, `#/f/${f.id}`]), ["HOME", "#/"], ...EXTRA.map((x) => [x.code, x.href]), ["ALL", "#/companies"], ["MENU", "#/functions"], ["SET", "#/settings"]]);
 const wide = matchMedia("(min-width: 1280px)");
 
 /* ---- search bar: a company, a code, or both ---- */
@@ -31,9 +35,9 @@ function searchBar() {
     if (code) for (const c of data.companies.directory.search(words.slice(0, -1).join(" "), 5)) out.push({ key: c.key, href: `#/f/${code.id}`, code: symbolOf(c.key), title: [h("span", raw, c.name), ": ", code.title] });
     const whole = text.trim().toUpperCase(), low = text.trim().toLowerCase();
     const named = FUNCTIONS.map((f) => [f, f.code === whole ? 0 : f.code.startsWith(whole) ? 2 : f.title.toLowerCase().startsWith(low) || say(f.title).startsWith(low) ? 1 : f.title.toLowerCase().includes(low) || f.words.split(" ").some((w) => w.startsWith(low)) ? 3 : 9]).filter(([, n]) => n < 9).sort((a, b) => a[1] - b[1]);
-    const firm = data.companies.directory.search(text.trim(), 8).map(company), exact = named.filter(([, n]) => n === 0).map(([f]) => fnRow(f));
-    if (mode === "live" && ("BANK".startsWith(whole) && whole.length > 2 || "bank nifty".startsWith(low) && low.length > 2 || ["BANKNIFTY", "NIFTY BANK"].includes(whole))) exact.unshift({ href: "#/banks", code: "BANK", title: "Bank Nifty" });
-    return [...out, ...exact, ...firm, ...named.filter(([, n]) => n > 0).slice(0, 6).map(([f]) => fnRow(f))];
+    const extra = [], firm = data.companies.directory.search(text.trim(), 8).map(company), exact = named.filter(([, n]) => n === 0).map(([f]) => fnRow(f));
+    for (const x of EXTRA) if (x.code === whole || (low.length > 2 && (x.title.toLowerCase().includes(low) || say(x.title).includes(low) || x.words.includes(low)))) (x.code === whole || x.code === "BANK" ? exact : extra).unshift({ href: x.href, code: x.code, title: x.title });
+    return [...out, ...exact, ...extra, ...firm, ...named.filter(([, n]) => n > 0).slice(0, 6).map(([f]) => fnRow(f))];
   };
   const company = (c) => { c = typeof c === "string" ? data.companies.directory.resolve(c) : c; return c && { key: c.key, href: companyLink(c.key), code: symbolOf(c.key), title: h("span", raw, c.name), company: true }; };
   const fnRow = (f) => f && { href: `#/f/${f.id}`, code: f.code, title: f.title };
@@ -106,7 +110,7 @@ function route(event) {
 let unread = 0;
 function rail() {
   const el = h("nav", { class: "t-rail", "aria-label": "Functions" });
-  el.append(...[...MENU.slice(0, 2), ["#/banks", "bank", mode === "live" ? "Bank Nifty" : "Groups"]].map(([href, i, t]) => h("a", { href }, icon(i), t)), ...GROUPS.flatMap(([g, title]) => { const l = FUNCTIONS.filter((f) => f.group === g); return l.length ? [h("h2", {}, title), ...l.map((f) => h("a", { href: `#/f/${f.id}` }, h("kbd", raw, f.code), h("span", {}, f.title), f.id === "21" ? h("b", { class: "t-count", hidden: true }) : null))] : []; }), h("a", { href: "#/settings", class: "last" }, icon("settings"), "Settings"));
+  el.append(...[...MENU.slice(0, 2), ["#/banks", "bank", mode === "live" ? "Bank Nifty" : "Groups"]].map(([href, i, t]) => h("a", { href }, icon(i), t)), ...GROUPS.flatMap(([g, title]) => { const l = [...FUNCTIONS, ...EXTRA.filter((x) => x.code !== "BANK")].filter((f) => f.group === g); return l.length ? [h("h2", {}, title), ...l.map((f) => h("a", { href: f.href ?? `#/f/${f.id}` }, h("kbd", raw, f.code), h("span", {}, f.title), f.id === "21" ? h("b", { class: "t-count", hidden: true }) : null))] : []; }), h("a", { href: "#/settings", class: "last" }, icon("settings"), "Settings"));
   return el;
 }
 function tape() {
@@ -118,7 +122,7 @@ function tape() {
     clear(el, rows.map(([k, q]) => h("a", { href: companyLink(k), ...raw }, h("b", {}, symbolOf(k)), h("span", { class: "num" }, formatNumber(q.price, 2)), q.percent === null ? null : change(q.percent, formatPercent(Math.abs(q.percent), { plus: false })))));
   };
   const again = () => fill().catch((e) => console.error(e)); again();
-  data.onChange((id) => id === "01" && again()); addEventListener("bloom:watch", again);
+  data.onChange((id) => (id === "01" || id === "live") && again()); addEventListener("bloom:watch", again);
   return el;
 }
 function shell() {
@@ -137,7 +141,7 @@ addEventListener("bloom:unread", (e) => { unread = e.detail; for (const b of doc
 
 async function start() {
   await Promise.all([startLanguage(), data.startData()]);
-  startHost(); pinned = prefs.get("beside"); shell(); route();
+  startHost(); startLocal().catch((e) => console.error(e)); pinned = prefs.get("beside"); shell(); route();
   addEventListener("hashchange", route); wide.addEventListener("change", layout);
   // Alerts watch in the background while any screen is open.
   (globalThis.requestIdleCallback ?? setTimeout)(() => keepRunning("21").then(() => { if (main.id === "21") show("21"); }).catch((e) => console.error(e)));

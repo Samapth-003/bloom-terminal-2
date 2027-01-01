@@ -198,7 +198,7 @@
 "Restore a backup": "बैकअप वापस लाएँ",
 "Exchange price files are not in the backup. Open them again on the other device.": "एक्सचेंज की भाव फ़ाइलें बैकअप में नहीं होतीं। दूसरे डिवाइस पर उन्हें फिर से खोलें।",
 "About": "परिचय",
-"A free terminal for Indian markets. It places no orders and is not connected to any broker. It is an independent project, not affiliated with any exchange or data company.": "भारतीय बाज़ारों के लिए मुफ़्त टर्मिनल। यह कोई ऑर्डर नहीं लगाता और किसी ब्रोकर से जुड़ा नहीं है। यह एक स्वतंत्र प्रोजेक्ट है। किसी एक्सचेंज या डेटा कंपनी से इसका संबंध नहीं है।",
+"A free terminal for Indian markets. It never places orders. It is an independent project, not affiliated with any exchange, broker or data company.": "भारतीय बाज़ारों के लिए मुफ़्त टर्मिनल। यह कभी ऑर्डर नहीं लगाता। यह एक स्वतंत्र परियोजना है, जिसका किसी एक्सचेंज, ब्रोकर या डेटा कंपनी से संबंध नहीं है।",
 "For study and record keeping. This is not investment or tax advice.": "अध्ययन और हिसाब रखने के लिए। यह निवेश या टैक्स की सलाह नहीं है।",
 "This can't be calculated yet.": "अभी यह हिसाब नहीं लग सकता।",
 "Something unexpected went wrong with these values.": "इन आँकड़ों के साथ कुछ गड़बड़ हो गई।",

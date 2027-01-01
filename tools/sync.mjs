@@ -13,7 +13,7 @@ if (!from) throw new Error("Give the folder that holds the function repositories
 const out = new URL("../functions/", import.meta.url).pathname;
 const SHARED = ["kit.js", "kit.css", "lib.js", "import.js", "fundamentals.js", "charges.js"]; // one copy for the whole terminal
 const PATCHES = {
-  "01": [["page.js", "await openMarket({ load: (name) => loadJson(`src/${name}`) })", "terminalMarket ?? { onChange() {} }"],
+  "01": [["page.js", "await openMarket({ load: (name) => loadJson(`src/${name}`) })", "terminalMarket ?? { onChange() {}, find: () => null }"],
     ["page.js", `import { openMarket } from "./market.js";`, `import { market as terminalMarket } from "../../app/data.js";`],
     ["page.js", "const loadJson = async (path) => globalThis.BLOOM_FILES?.[path] ?? (await fetch(path)).json();\n", ""]],
   // With prices alone, start from companies that trade a lot: the quality filter needs results.
@@ -22,7 +22,8 @@ const PATCHES = {
   "20": [["page.js", "Every company you have loaded", "Index companies and your watchlist"]],
   "19": [["page.js", `"On its own, this page keeps messages on your device. To share rooms, run the service and give your team its address and key. Everyone with the key can read and write, and names are typed by the sender, so share the key only with people you trust."`, `"Messages are kept on this device. To pass a discussion on, download it below and send the file. The other person imports it in the same place."`],
     ["page.js", `,\n    h("p", {}, "Inside the Bloom dashboard the server adds the signed-in person's name."))`, `)`]],
-  "21": [["page.js", "window.parent !== window", "true"], ["page.js", "isSecureContext && !framed;", "isSecureContext;"],
+  "21": [["page.js", `"For alerts when this page is closed, run the Bloom watcher on a computer that stays on. It can send to Telegram. The steps are in the project's README."`, `"For alerts on Telegram when the browser is closed, open Settings in the terminal on your own computer."`],
+    ["page.js", "window.parent !== window", "true"], ["page.js", "isSecureContext && !framed;", "isSecureContext;"],
     ["page.js", `document.title = (unread ? \`(\${unread}) \` : "") + "Bloom: Alerts";`, "unreadAlerts(unread);"],
     ["page.js", `framed ? null : section("Notifications"`, `section("Notifications"`],
     ["page.js", `framed ? null : h("div", { class: "row", style: { padding: "12px`, `h("div", { class: "row", style: { padding: "12px`],

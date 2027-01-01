@@ -1,6 +1,6 @@
 # Bloom Terminal 2.0
 
-A free terminal for Indian markets, in English and Hindi, for phones, tablets and computers. Every Bloom function works inside one app. It places no orders and is not connected to any broker. It is an independent project, not connected to any exchange or data company.
+A free terminal for Indian markets, in English and Hindi, for phones, tablets and computers. Every Bloom function works inside one app. It never places orders. It is an independent project, not connected to any exchange, broker or data company.
 
 ## Open it
 
@@ -24,6 +24,15 @@ A free terminal for Indian markets, in English and Hindi, for phones, tablets an
 - What you add stays in your browser on that device. Save a backup before you clear it.
 
 For study and record keeping. This is not investment or tax advice.
+
+## Advanced screens
+
+- **Options activity** (`OI`): where Bank Nifty and Nifty contracts are open and what changed. Open NSE's daily F&O file on it, one day at a time or many at once.
+- **Crude oil shock test** (`SHOCK`): what each share did in past weeks when Brent jumped or fell.
+- **Strategy tester** (`TEST`): a buy and sell rule on past prices, after costs, compared with buying on any day. No trades and no play money.
+- **Live prices and price history**, **Telegram alerts** and **Backup and move** are in Settings.
+
+Broker prices and Telegram need the terminal running on your own computer, opened at `http://localhost:8320`. They do not work on the public page or on a phone. Your keys are kept in the folder `.bloom-terminal` in your home folder. They are not in this project, in backups or in the browser. Telegram alerts arrive only while the computer is on and the black window is open. Broker prices are for your own use: do not show them to others.
 
 ## For developers
 
