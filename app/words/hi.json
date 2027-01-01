@@ -2416,5 +2416,14 @@
 "Opens Excel, CSV and JSON files and turns any Bloom data into a clean workbook with real dates and lakh and crore formatting.": "Excel, CSV और JSON फ़ाइलें खोलता है और Bloom के किसी भी डेटा को असली तारीखों और लाख-करोड़ के फ़ॉर्मैट वाली साफ़ वर्कबुक में बदलता है।",
 "Searches news, research, results and company events in English and Hindi, and shows the exact passage and source for every answer.": "समाचार, शोध, नतीजे और कंपनी के कार्यक्रम अंग्रेज़ी और हिन्दी में खोजता है, और हर जवाब का सही अंश और स्रोत दिखाता है।",
 "{0} have increased their share for {1} quarters in a row.": "{0} ने लगातार {1} तिमाहियों में अपना हिस्सा बढ़ाया है।",
-"{0} have reduced their share for {1} quarters in a row.": "{0} ने लगातार {1} तिमाहियों में अपना हिस्सा घटाया है।"
+"{0} have reduced their share for {1} quarters in a row.": "{0} ने लगातार {1} तिमाहियों में अपना हिस्सा घटाया है।",
+"{0} Use the arrow keys to read values.": "{0} आँकड़े पढ़ने के लिए तीर वाली कुंजियाँ दबाएँ।",
+"{0} rows": "{0} पंक्तियाँ",
+"{0} row": "{0} पंक्ति",
+"{0} articles": "{0} लेख",
+"{0} article": "{0} लेख",
+"{0} lots": "{0} लॉट",
+"{0} lot": "{0} लॉट",
+"{0} events": "{0} कार्यक्रम",
+"{0} event": "{0} कार्यक्रम"
 }

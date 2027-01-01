@@ -21,12 +21,14 @@ export function createTranslator(dictionary) {
   for (const l of [loose, ...first.values()]) l.sort((a, b) => b.weight - a.weight);
   const values = (s) => s.replace(DATE, (_, d, n, gap, m) => `${d ? DAY[d] + ", " : ""}${n}${gap}${MONTH[m]}`).replace(MONTH_YEAR, (_, m, y) => MONTH[m] + y).replace(DAY_FIRST, (_, d) => DAY[d]).replace(AMOUNT, (_, n, gap, u) => `${n} ${UNIT[u]}`);
   const fill = (p, m, depth) => p.hi.replace(/\{(\w+)\}/g, (_, n) => { const v = m[p.names.indexOf(n) + 1] ?? ""; return find(v, depth + 1) ?? values(v); });
+  // "{0} of {1}" would fit almost any sentence, so a pattern of a few letters only joins names, values and known text.
+  const short = (v, depth) => v.split(/\s+/).length <= 4 && !/[.?!]\s/.test(v) && !/^(the|a|an|its|their|your|this|that|and|or)\s/i.test(v) || find(v, depth + 1) !== null && !/[.?!] /.test(v) && v.split(/\s+/).length <= 12;
   function find(s, depth = 0) {
     if (!s || ONLY_VALUES.test(s)) return s;
     const hit = exact.get(s); if (hit !== undefined) return hit;
     if (depth > 4) return null;
     for (const p of first.get(s.slice(0, (s.search(/\s/) + 1 || s.length + 1) - 1)) ?? []) { const m = p.re.exec(s); if (m) return fill(p, m, depth); }
-    for (const p of loose) { if (!s.includes(p.hold)) continue; const m = p.re.exec(s); if (m) return fill(p, m, depth); }
+    for (const p of loose) { if (!s.includes(p.hold)) continue; const m = p.re.exec(s); if (m && (p.weight > 12 || m.slice(1).every((v) => short(v, depth)))) return fill(p, m, depth); }
     const end = /^(.*[^.:,?!\s])([.:,])$/s.exec(s);
     if (end) { const a = find(end[1], depth + 1); if (a !== null) return a + (end[2] === "." ? "।" : end[2]); }
     for (const [cut, join] of [[/(?<=[.?!]) (?=\S)/, " "], ["\n", "\n"], [". ", "। "], ["; ", "; "], [", ", ", "]]) { // several sentences, or a list
