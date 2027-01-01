@@ -8,13 +8,15 @@ import { getLang, setLang } from "./i18n.js";
 import { dailyCloses, groupBy, intraday, quarterly, quoteOf, upcoming } from "./market-math.js";
 import { NAME, VERSION } from "./brand.js";
 import { mode, prefs, setTheme, theme } from "./prefs.js";
+import { dayPlan } from "./days.js";
+import { likelySplits, splits } from "./splits.js";
 
 /** The symbol in use today. A renamed company keeps its first key, so saved records still fit. */
 export const symbolOf = (key) => data.companies.renamed.get(key) ?? key.slice(key.indexOf(":") + 1);
 export const nameOf = (key) => data.companies.directory.resolve(key)?.name ?? symbolOf(key);
 export const companyLink = (key) => `#/c/${encodeURIComponent(key)}`;
 const isIndex = (key) => data.companies.directory.resolve(key)?.kind === "index";
-const money = (key, v) => (v === null || v === undefined ? "–" : isIndex(key) ? formatNumber(v, 2) : formatINR(v));
+export const money = (key, v) => (v === null || v === undefined ? "–" : isIndex(key) ? formatNumber(v, 2) : formatINR(v));
 const raw = { translate: "no" };
 const clock = (ms) => formatIST(ms, "time");
 
@@ -34,7 +36,7 @@ export function star(key, words = false) {
 /* ---- pieces ---- */
 const panel = (title, body, { side = null, flush = true, cls = "" } = {}) => h("section", { class: `panel ${cls}` }, h("header", {}, h("h2", {}, title), side), flush ? body : h("div", { class: "body" }, body));
 /** A box that fills itself and keeps its own errors. */
-function box(title, load, options = {}) {
+export function box(title, load, options = {}) {
   const body = h("div", {}, h("p", { class: "empty" }, "Loading…")); let run = 0;
   const el = panel(title, body, options);
   el.reload = async () => { const mine = ++run; try { const made = await load(); if (mine === run) clear(body, made); } catch (e) { if (!(e instanceof BloomError)) console.error(e); if (mine === run) clear(body, h("div", { class: "empty" }, notice(errorText(e), "error"), h("button", { type: "button", onclick: el.reload }, "Try again"))); } };
@@ -65,7 +67,7 @@ function tradingDay() {
 
 /* ---- adding prices ---- */
 /** NSE asks for permission before a site links to it, so its addresses are shown as text with a button to copy them. */
-const address = (text) => h("span", { class: "t-address" }, h("code", raw, text), h("button", { type: "button", class: "plain", onclick: async () => { try { await navigator.clipboard.writeText(`https://${text}`); toast("Copied. Paste it in a new tab"); } catch { toast("Select the address and copy it"); } } }, "Copy address"));
+export const address = (text) => h("span", { class: "t-address" }, h("code", raw, text), h("button", { type: "button", class: "plain", onclick: async () => { try { await navigator.clipboard.writeText(`https://${text}`); toast("Copied. Paste it in a new tab"); } catch { toast("Select the address and copy it"); } } }, "Copy address"));
 function importer(result) {
   const take = async (files) => {
     if (!files.length) return;
@@ -81,11 +83,11 @@ function importer(result) {
   const input = h("input", { type: "file", multiple: true, accept: ".csv,.zip,text/csv,application/zip", tabindex: "-1", "aria-hidden": "true", class: "sr", onchange: () => { take(input.files).finally(() => { input.value = ""; }); } });
   return { take, input };
 }
-function fileButton(text, primary = false) { const result = h("div", { "aria-live": "polite" }), { input } = importer(result); return h("div", {}, h("button", { class: primary ? "primary" : null, type: "button", onclick: () => input.click() }, text), input, result); }
+export function fileButton(text, primary = false) { const result = h("div", { "aria-live": "polite" }), { input } = importer(result); return h("div", {}, h("button", { class: primary ? "primary" : null, type: "button", onclick: () => input.click() }, text), input, result); }
 function priceStep() {
   const result = h("div", { "aria-live": "polite" }), { take, input } = importer(result);
   const el = h("section", { class: "panel t-step", ondragover: (e) => { e.preventDefault(); el.classList.add("over"); }, ondragleave: () => el.classList.remove("over"), ondrop: (e) => { e.preventDefault(); el.classList.remove("over"); take(e.dataTransfer.files); } },
-    h("div", { class: "body stack" }, h("div", {}, h("h2", {}, "Add real prices, free"), h("p", { class: "muted" }, "Each evening NSE and BSE publish a file with every share's closing price, called the bhavcopy. Download it, then open it here. It stays on this device. Add several days to get charts.")),
+    h("div", { class: "body stack" }, h("div", {}, h("h2", {}, "Add real prices, free"), h("p", { class: "muted" }, "Each evening NSE and BSE publish a file with every share's closing price, called the bhavcopy. Download it, then open it here. It stays on this device. You can choose many days at once.")),
       h("ol", { class: "t-steps" },
         h("li", {}, h("b", {}, "NSE, every listed share"), address("www.nseindia.com/all-reports"), h("span", { class: "small muted" }, "Choose “CM-UDiFF Common Bhavcopy Final (zip)”.")),
         h("li", {}, h("b", {}, "BSE, only for companies not on NSE"), h("a", { href: "https://www.bseindia.com/markets/MarketInfo/BhavCopy.aspx", target: "_blank", rel: "noopener noreferrer" }, "Open the BSE page"))),
@@ -94,8 +96,13 @@ function priceStep() {
 }
 
 /* ---- home ---- */
-async function latestQuotes() { const m = groupBy(await data.prices({ days: 2 })); return new Map([...m].map(([k, r]) => [k, quoteOf(r)])); }
-function heat(members, quotes) {
+export async function latestQuotes() {
+  const m = groupBy(await data.prices({ days: 2 })), out = new Map([...m].map(([k, r]) => [k, quoteOf(r)]));
+  // Half the price after a bonus is not a fall, so no change is shown until the person says what happened.
+  for (const s of await data.suspects()) { const q = out.get(s.instrument); if (q && !s.known && istDate(q.at) === s.date) { q.percent = null; q.change = null; } }
+  return out;
+}
+export function heat(members, quotes) {
   const rows = members.map((k) => ({ k, q: quotes.get(k) })).sort((a, b) => (b.q?.percent ?? -999) - (a.q?.percent ?? -999));
   return h("ul", { class: "t-heat" }, rows.map(({ k, q }) => { const p = q?.percent ?? null, level = p === null ? 0 : Math.min(3, Math.ceil(Math.abs(p))); return h("li", {}, h("a", { href: companyLink(k), class: p > 0 ? `up${level}` : p < 0 ? `down${level}` : "", title: nameOf(k), ...raw }, h("b", {}, symbolOf(k)), h("span", {}, p === null ? "–" : formatPercent(p)))); }));
 }
@@ -106,14 +113,14 @@ function indexPanel() {
     clear(tabs, ids.map((g) => h("button", { type: "button", "aria-pressed": String(g === pick), onclick: () => { pick = g; prefs.set(`${mode}.group`, g); el.reload(); } }, groupName(g))));
     const group = data.companies.groups.find((g) => g.id === pick); if (!group) return h("p", { class: "empty" }, "The company list could not be loaded.");
     const quotes = await latestQuotes(), moves = group.members.map((k) => quotes.get(k)?.percent).filter((x) => Number.isFinite(x)), up = moves.filter((x) => x > 0).length, down = moves.filter((x) => x < 0).length;
-    return h("div", { class: "body stack" }, h("p", { class: "small muted" }, `${moves.length ? `${up} rose, ${down} fell, ${moves.length - up - down} unchanged` : `${group.members.length} companies`}${group.asOf ? `. List as of ${formatIST(`${group.asOf}T12:00:00+05:30`).split(",")[0]}` : ""}`), heat(group.members, quotes), h("div", {}, more(`#/companies/${encodeURIComponent(pick)}`, "Open as a list")));
+    return h("div", { class: "body stack" }, h("p", { class: "small muted" }, `${moves.length ? `${up} rose, ${down} fell, ${moves.length - up - down} unchanged` : `${group.members.length} companies`}${group.asOf ? `. List as of ${formatIST(`${group.asOf}T12:00:00+05:30`).split(",")[0]}` : ""}`), heat(group.members, quotes), h("div", {}, more(`#/companies/${encodeURIComponent(pick)}`, "Open as a list"), /BANK/.test(pick) ? [" · ", more("#/banks", "Open the banks screen")] : null));
   }, { side: tabs });
   return el;
 }
 export const groupName = (id) => data.companies.groups.find((g) => g.id === id)?.name ?? id;
 function watchPanel() {
   return box("Watchlist", async () => {
-    const keys = watchlist.get(); if (!keys.length) return h("div", { class: "empty" }, "Your watchlist is empty. Press the star beside a company to add it.", more("#/companies", "Choose companies"));
+    const keys = watchlist.get(); if (!keys.length) return h("div", { class: "empty" }, "Your watchlist is empty. Press the star beside a company to add it.", more("#/companies", "Choose companies"), mode === "live" ? h("button", { type: "button", onclick: () => { prefs.set(`${mode}.watchlist`, data.companies.groups.find((g) => g.id === "NIFTY BANK")?.members ?? []); dispatchEvent(new Event("bloom:watch")); } }, "Start with the Bank Nifty banks") : null);
     const m = groupBy(await data.prices({ instruments: keys }));
     return h("ul", { class: "t-watch" }, keys.map((k) => { const r = m.get(k) ?? [], q = quoteOf(r), line = intraday(r); return h("li", {}, star(k), h("a", { href: companyLink(k) }, h("span", { class: "who", ...raw }, h("b", {}, symbolOf(k)), h("span", { class: "small muted" }, nameOf(k))), sparkline((line.length > 1 ? line : dailyCloses(r).slice(-22)).map((p) => p.price)), h("span", { class: "right" }, h("b", {}, q ? money(k, q.price) : "–"), q?.percent != null ? change(q.percent, formatPercent(Math.abs(q.percent), { plus: false })) : h("span", { class: "muted" }, "–")))); }));
   }, { side: more("#/companies", "Add companies") });
@@ -126,6 +133,46 @@ function moversPanel() {
     return h("div", { class: "t-two" }, part("Rose most", quotes.slice(0, 6).filter(([, q]) => q.percent > 0)), part("Fell most", quotes.slice(-6).reverse().filter(([, q]) => q.percent < 0)));
   }, { side: more("#/f/05", "Screener") });
 }
+const sharesText = (s) => `${s.old} old for ${s.new} new shares on ${dayText(s.date)}`;
+/** Shown only when a price moved like a split or bonus. */
+function splitPanel() {
+  const body = h("div"), el = panel("Possible splits and bonuses", body); el.hidden = true;
+  el.reload = async () => {
+    const list = await data.suspects(); el.hidden = !list.length; if (!list.length) return;
+    clear(body, h("p", { class: "body small muted" }, "These prices jumped overnight as they do after a split or bonus. Open each one and say what happened, so charts and predictions are right."),
+      h("ul", { class: "t-lines" }, list.slice(0, 8).map((s) => h("li", {}, h("a", { href: companyLink(s.instrument), ...raw }, symbolOf(s.instrument)), h("span", { class: "muted" }, dayText(s.date)), h("span", { class: "num", ...raw }, `${formatNumber(s.before, 2)} → ${formatNumber(s.after, 2)}`)))), list.length > 8 ? h("p", { class: "body small muted" }, `And ${list.length - 8} more.`) : null);
+  };
+  el.reload().catch((e) => console.error(e)); return el;
+}
+/** On a company's page: asks about each jump, and lists the answers given. */
+function splitNotes(key) {
+  const el = h("div", { class: "stack" });
+  el.reload = async () => {
+    const open = data.unanswered(likelySplits((await data.prices({ instruments: [key], asTraded: true })))), done = splits.of(key);
+    clear(el, open.map((s) => {
+      const old = h("input", { type: "number", min: "1", step: "1", inputmode: "numeric", value: s.old ?? "", "aria-label": "Shares before" }), now = h("input", { type: "number", min: "1", step: "1", inputmode: "numeric", value: s.new ?? "", "aria-label": "Shares after" }), wrong = h("p", { class: "down small", role: "alert", hidden: true }, "Enter two different whole numbers.");
+      return h("section", { class: "panel t-step" }, h("div", { class: "body stack" }, h("h2", {}, "Was this a split or bonus?"), h("p", {}, `On ${dayText(s.date)} the price went from ${formatINR(s.before)} to ${formatINR(s.after)} overnight. Check the company's announcement. If it was a split or bonus, older prices will be corrected here and in the charts, screener, risk and predictions.`),
+        h("div", { class: "row t-became" }, h("span", {}, "Every"), old, h("span", {}, "old shares became"), now), wrong,
+        h("div", { class: "row" }, h("button", { type: "button", class: "primary", onclick: () => { const a = Number(old.value), b = Number(now.value); if (!(Number.isInteger(a) && Number.isInteger(b) && a > 0 && b > 0 && a !== b)) { wrong.hidden = false; return; } data.answerSplit(key, s.date, { old: a, new: b }); } }, "Correct older prices"), h("button", { type: "button", onclick: () => data.answerSplit(key, s.date, { old: 1, new: 1 }) }, "No, the move was real"))));
+    }), done.map((s) => h("p", { class: "small muted row" }, h("span", {}, s.old === s.new ? `You marked the move on ${dayText(s.date)} as real.` : `Older prices are corrected: ${sharesText(s)}.`), h("button", { type: "button", class: "plain", onclick: () => data.answerSplit(key, s.date, null) }, "Undo"))));
+  };
+  el.reload().catch((e) => console.error(e)); return el;
+}
+/** How many days are loaded and which are missing. */
+function daysPanel() {
+  const el = h("section", { class: "panel" }); let all = false;
+  el.draw = () => {
+    const dates = data.market?.dates() ?? [], goal = dates.length < 30 ? 30 : 251, { missing, next, have } = dayPlan(dates, goal), list = [...missing, ...next], shown = all ? list : list.slice(0, 10); el.hidden = !have; if (!have) return;
+    const day = (d) => h("span", { class: "t-tag" }, dayText(d)), old = el.querySelector("[aria-live]")?.textContent;
+    clear(el, h("header", {}, h("h2", {}, "Price files"), h("span", { class: "small muted" }, have < goal ? `${formatNumber(have)} of ${goal} days` : `${formatNumber(have)} days`)), h("div", { class: "body stack" },
+      h("progress", { max: goal, value: Math.min(have, goal), "aria-label": "Days loaded" }),
+      h("p", { class: "small muted" }, have < 30 ? "30 days are enough for entry and exit prices. 251 also give them a score, and a 52-week high and low." : have < 251 ? "Entry and exit prices work now. 251 days also give them a score, and a 52-week high and low." : "You have enough days for every tool."),
+      missing.length ? h("p", {}, missing.length === 1 ? "1 day is missing since your first file." : `${formatNumber(missing.length)} days are missing since your first file.`) : h("p", {}, "No day is missing since your first file."),
+      list.length ? [h("h3", { class: "small" }, missing.length ? "Download these" : "Next days to download"), h("div", {}, shown.map(day)), list.length > shown.length ? h("div", {}, h("button", { type: "button", class: "plain", onclick: () => { all = true; el.draw(); } }, `Show all ${formatNumber(list.length)}`)) : null] : null,
+      fileButton("Open price files"), h("p", { class: "small muted" }, "You can choose many files at once. On a computer, hold Ctrl and click each one, or press Ctrl and A for the whole folder."), old ? h("p", { class: "small", role: "status" }, old) : null));
+  };
+  el.draw(); return el;
+}
 function flowsPanel() {
   return box("Foreign and domestic funds", async () => {
     const all = data.market?.flows() ?? [], days = [...new Set(all.map((f) => f.date))].slice(0, 8), get = (d, who) => all.find((f) => f.date === d && f.who === who)?.net ?? null, cell = (v) => (v === null ? "–" : change(v, formatINRCompact(Math.abs(v), { short: true, decimals: 0 })));
@@ -133,7 +180,7 @@ function flowsPanel() {
     return table({ caption: "Net buying by day", rows: days, columns: [{ label: "Day", cell: (d) => dayText(d) }, { label: "Foreign (FII)", right: true, cell: (d) => cell(get(d, "FII")) }, { label: "Domestic (DII)", right: true, cell: (d) => cell(get(d, "DII")) }] });
   });
 }
-const dayText = (d) => formatIST(`${d}T12:00:00+05:30`).split(",")[0];
+export const dayText = (d) => formatIST(`${d}T12:00:00+05:30`).split(",")[0];
 const ECONOMY = [["CPI", "Retail inflation", "year"], ["Policy rate", "RBI repo rate", "value"], ["Industrial production", "Industrial growth", "year"], ["Real GDP growth", "GDP growth", "value"]];
 function economyPanel() {
   return box("Indian economy", async () => {
@@ -162,15 +209,15 @@ function crudePanel() {
 }
 export function homeScreen({ leave }) {
   const day = tradingDay(), i = setInterval(() => document.hidden || day.draw(), 20000);
-  const crude = mode === "live" ? crudePanel() : null, index = indexPanel(), watch = watchPanel(), moves = moversPanel(), eco = economyPanel(), flows = mode === "live" ? flowsPanel() : null;
+  const crude = mode === "live" ? crudePanel() : null, index = indexPanel(), watch = watchPanel(), moves = moversPanel(), eco = economyPanel(), flows = mode === "live" ? flowsPanel() : null, odd = splitPanel(), files = mode === "live" ? daysPanel() : null;
   const news = box("News", async () => items((await data.records("02")).slice(0, 7), newsItem(true), "No news has been added yet."), { side: more("#/f/02", "All news") });
   const events = box("Coming up", async () => items(upcoming(await data.records("17"), Date.now()).slice(0, 7), eventItem(true), "No company events have been added yet."), { side: more("#/f/17", "Calendar") });
   const step = h("div");
   const ask = async () => { if (mode === "live") { const has = await data.hasPrices(); clear(step, has ? null : priceStep()); step.hidden = has && !step.firstChild; } else step.hidden = true; }; ask();
-  const stop = data.onChange((id) => { if (id === "01" || id === "00") { index.reload(); watch.reload(); moves.reload(); flows?.reload(); crude?.reload(); ask(); } if (id === "02") news.reload(); if (id === "17") events.reload(); if (id === "09") eco.reload(); });
+  const stop = data.onChange((id) => { if (id === "01" || id === "00") { index.reload(); watch.reload(); moves.reload(); odd.reload(); files?.draw(); flows?.reload(); crude?.reload(); ask(); } if (id === "02") news.reload(); if (id === "17") events.reload(); if (id === "09") eco.reload(); });
   addEventListener("bloom:watch", watch.reload);
   leave(() => { clearInterval(i); stop(); removeEventListener("bloom:watch", watch.reload); });
-  return [day, step, h("div", { class: "t-home" }, h("div", { class: "col" }, index, moves, eco), h("div", { class: "col" }, crude, watch, flows), h("div", { class: "col" }, events, news))];
+  return [day, step, odd, h("div", { class: "t-home" }, h("div", { class: "col" }, index, moves, eco), h("div", { class: "col" }, crude, watch, files, flows), h("div", { class: "col" }, events, news))];
 }
 
 /* ---- companies ---- */
@@ -213,11 +260,11 @@ export function companyScreen({ part, leave }) {
     if (ranges.length) pick(prefs.get("range")); else clear(plot, h("p", { class: "muted small" }, "Add more trading days to see a chart."));
     const fact = (t, v) => h("div", {}, h("dt", {}, t), h("dd", { class: "num" }, v));
     return h("div", { class: "body stack" }, h("div", { class: "t-quote" }, h("div", {}, h("strong", { class: "t-price num" }, money(key, q.price)), h("div", { class: "row" }, q.percent === null ? null : change(q.change, `${formatNumber(Math.abs(q.change), 2)} (${formatPercent(Math.abs(q.percent), { plus: false })})`), badge(freshness(q.at, { quality: q.quality, segment: "equity" }), q.at))), seg), plot,
-      h("dl", { class: "facts" }, fact("Previous close", money(key, q.previousClose)), fact("Open", money(key, q.open)), fact("High", money(key, q.high)), fact("Low", money(key, q.low)), fact("Volume", q.volume === null ? "–" : formatNumber(q.volume)), fact("Highest close", money(key, Math.max(...closes.slice(-250).map((x) => x.price)))), fact("Lowest close", money(key, Math.min(...closes.slice(-250).map((x) => x.price))))), h("p", { class: "small muted" }, "Source: ", h("span", raw, q.source.name), ". ", "Prices are as traded, not adjusted for splits or bonuses."));
+      h("dl", { class: "facts" }, fact("Previous close", money(key, q.previousClose)), fact("Open", money(key, q.open)), fact("High", money(key, q.high)), fact("Low", money(key, q.low)), fact("Volume", q.volume === null ? "–" : formatNumber(q.volume)), fact("Highest close", money(key, Math.max(...closes.slice(-250).map((x) => x.price)))), fact("Lowest close", money(key, Math.min(...closes.slice(-250).map((x) => x.price))))), h("p", { class: "small muted" }, "Source: ", h("span", raw, q.source.name), ". ", splits.of(key).some((s) => s.old !== s.new) ? "Prices before the split or bonus are corrected." : "Prices are as traded, not adjusted for splits or bonuses."));
   });
   const of = async (id) => (await data.records(id)).filter((r) => r.instrument === key);
   const none = (text, id) => h("div", { class: "empty" }, text, mode === "live" ? h("a", { href: `#/f/${id}`, class: "small" }, "Add data") : null);
-  const boxes = { "01": quote };
+  const jumps = isIdx ? null : splitNotes(key), boxes = { "01": quote };
   if (!isIdx) {
     boxes["03"] = box("Results", async () => { const { rows, basis } = quarterly(await of("03")); return rows.length ? [table({ caption: "Results", rows, columns: [{ label: "Quarter", cell: (r) => formatQuarter(r.period) }, { label: "Revenue", right: true, cell: (r) => formatINRCompact(r.revenue, { short: true, decimals: 0 }) }, { label: "Profit", right: true, cell: (r) => formatINRCompact(r.profit, { short: true, decimals: 0 }) }, { label: "Margin", right: true, cell: (r) => formatPercent(r.margin, { plus: false, decimals: 1 }) }, { label: "Revenue growth", right: true, cell: (r) => (r.growth === null ? "–" : formatPercent(r.growth, { decimals: 1 })) }] }), h("p", { class: "small muted t-foot" }, basis === "standalone" ? "Standalone" : "Consolidated", ". ", h("span", raw, rows[0].source.name))] : none("No results have been added for this company.", "03"); }, { side: more("#/f/03", "See more") });
     boxes["10"] = box("Shareholding", async () => {
@@ -229,11 +276,11 @@ export function companyScreen({ part, leave }) {
     boxes["16"] = box("Supply chain", async () => { const all = (await data.records("16")).filter((r) => !r.ended), up = all.filter((r) => r.customer === key), down = all.filter((r) => r.instrument === key); if (!up.length && !down.length) return none("No suppliers or customers have been added.", "16"); const p = (t, rows, side) => (rows.length ? h("div", {}, h("h3", { class: "t-sub" }, t), h("ul", { class: "t-lines" }, rows.map((r) => h("li", raw, h("a", { href: companyLink(r[side]) }, nameOf(r[side])), h("span", { class: "muted" }, r.product))))) : null); return [p("Suppliers", up, "instrument"), p("Customers", down, "customer")]; }, { side: more("#/f/16", "See more") });
   }
   boxes["02"] = box("News", async () => { const r = (await of("02")).slice(0, 6); return r.length ? items(r, newsItem(false)) : none("No news has been added for this company.", "02"); }, { side: more("#/f/02", "See more") });
-  leave(data.onChange((id) => boxes[id]?.reload()));
+  leave(data.onChange((id) => { boxes[id]?.reload(); if (id === "01") jumps?.reload(); }));
   const tools = LINKS.map((id) => FUNCTIONS.find((f) => f.id === id)).filter((f) => f && (!isIdx || ["20", "04", "13", "02", "21"].includes(f.id)));
   return [h("div", { class: "t-head" }, h("div", {}, h("h1", raw, c.name), h("p", { class: "muted small" }, h("span", raw, c.listings.map((l) => l.replace(":", " ")).join(", ")), c.isin ? [", ISIN ", h("span", raw, c.isin)] : null, c.sector ? [", ", c.sector] : null), h("p", {}, data.groupsOf(key).map((g) => h("a", { class: "t-tag", href: `#/companies/${encodeURIComponent(g)}` }, groupName(g))))), star(key, true)),
     h("nav", { class: "t-tools", "aria-label": "Study this company" }, tools.map((f) => h("a", { class: "button", href: `#/f/${f.id}` }, h("kbd", raw, f.code), f.title))),
-    quote, h("div", { class: "t-cols" }, [["03", "10"], ["17", "02", "16"]].map((ids) => ids.map((id) => boxes[id]).filter(Boolean)).filter((l) => l.length).map((l) => h("div", { class: "col" }, l)))];
+    jumps, quote, h("div", { class: "t-cols" }, [["03", "10"], ["17", "02", "16"]].map((ids) => ids.map((id) => boxes[id]).filter(Boolean)).filter((l) => l.length).map((l) => h("div", { class: "col" }, l)))];
 }
 
 /* ---- all functions ---- */

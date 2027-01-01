@@ -8,14 +8,15 @@ import { choose, chosen, hide, keepRunning, show, startHost } from "./host.js";
 import { getLang, say, setLang, startLanguage } from "./i18n.js";
 import { groupBy, quoteOf } from "./market-math.js";
 import { mode, prefs, setTheme, theme } from "./prefs.js";
+import { banksScreen } from "./banks.js";
 import { companiesScreen, companyLink, companyScreen, functionsScreen, homeScreen, isOpen, nameOf, phaseText, settingsScreen, symbolOf, watchlist } from "./screens.js";
 
-const PATHS = { home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", companies: "M4 20V6l7-2v16M11 9l9 2v9M7 9h1M7 13h1M15 14h1M15 17h1M3 20h18", functions: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", alerts: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4", settings: "M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6", search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5", moon: "M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z", sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2", beside: "M4 5h16v14H4zM13 5v14", close: "M6 6l12 12M18 6L6 18" };
+const PATHS = { bank: "M3 9l9-5 9 5zM5 9v8M10 9v8M14 9v8M19 9v8M3 20h18", home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", companies: "M4 20V6l7-2v16M11 9l9 2v9M7 9h1M7 13h1M15 14h1M15 17h1M3 20h18", functions: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", alerts: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4", settings: "M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6", search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5", moon: "M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z", sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2", beside: "M4 5h16v14H4zM13 5v14", close: "M6 6l12 12M18 6L6 18" };
 const icon = (name) => h("svg", { class: "t-icon", viewBox: "0 0 24 24", "aria-hidden": "true" }, h("path", { d: PATHS[name] }));
 const raw = { translate: "no" };
 const MENU = [["#/", "home", "Home"], ["#/companies", "companies", "Companies"], ["#/functions", "functions", "All functions"], ["#/f/21", "alerts", "Alerts"], ["#/settings", "settings", "Settings"]];
-const SCREENS = { "": homeScreen, companies: companiesScreen, c: companyScreen, functions: functionsScreen, settings: settingsScreen };
-const CODES = new Map([...FUNCTIONS.map((f) => [f.code, `#/f/${f.id}`]), ["HOME", "#/"], ["ALL", "#/companies"], ["MENU", "#/functions"], ["SET", "#/settings"]]);
+const SCREENS = { "": homeScreen, banks: banksScreen, companies: companiesScreen, c: companyScreen, functions: functionsScreen, settings: settingsScreen };
+const CODES = new Map([...FUNCTIONS.map((f) => [f.code, `#/f/${f.id}`]), ["HOME", "#/"], ["BANK", "#/banks"], ["ALL", "#/companies"], ["MENU", "#/functions"], ["SET", "#/settings"]]);
 const wide = matchMedia("(min-width: 1280px)");
 
 /* ---- search bar: a company, a code, or both ---- */
@@ -31,6 +32,7 @@ function searchBar() {
     const whole = text.trim().toUpperCase(), low = text.trim().toLowerCase();
     const named = FUNCTIONS.map((f) => [f, f.code === whole ? 0 : f.code.startsWith(whole) ? 2 : f.title.toLowerCase().startsWith(low) || say(f.title).startsWith(low) ? 1 : f.title.toLowerCase().includes(low) || f.words.split(" ").some((w) => w.startsWith(low)) ? 3 : 9]).filter(([, n]) => n < 9).sort((a, b) => a[1] - b[1]);
     const firm = data.companies.directory.search(text.trim(), 8).map(company), exact = named.filter(([, n]) => n === 0).map(([f]) => fnRow(f));
+    if (mode === "live" && ("BANK".startsWith(whole) && whole.length > 2 || "bank nifty".startsWith(low) && low.length > 2 || ["BANKNIFTY", "NIFTY BANK"].includes(whole))) exact.unshift({ href: "#/banks", code: "BANK", title: "Bank Nifty" });
     return [...out, ...exact, ...firm, ...named.filter(([, n]) => n > 0).slice(0, 6).map(([f]) => fnRow(f))];
   };
   const company = (c) => { c = typeof c === "string" ? data.companies.directory.resolve(c) : c; return c && { key: c.key, href: companyLink(c.key), code: symbolOf(c.key), title: h("span", raw, c.name), company: true }; };
@@ -104,7 +106,7 @@ function route(event) {
 let unread = 0;
 function rail() {
   const el = h("nav", { class: "t-rail", "aria-label": "Functions" });
-  el.append(...MENU.slice(0, 2).map(([href, i, t]) => h("a", { href }, icon(i), t)), ...GROUPS.flatMap(([g, title]) => { const l = FUNCTIONS.filter((f) => f.group === g); return l.length ? [h("h2", {}, title), ...l.map((f) => h("a", { href: `#/f/${f.id}` }, h("kbd", raw, f.code), h("span", {}, f.title), f.id === "21" ? h("b", { class: "t-count", hidden: true }) : null))] : []; }), h("a", { href: "#/settings", class: "last" }, icon("settings"), "Settings"));
+  el.append(...[...MENU.slice(0, 2), ["#/banks", "bank", mode === "live" ? "Bank Nifty" : "Groups"]].map(([href, i, t]) => h("a", { href }, icon(i), t)), ...GROUPS.flatMap(([g, title]) => { const l = FUNCTIONS.filter((f) => f.group === g); return l.length ? [h("h2", {}, title), ...l.map((f) => h("a", { href: `#/f/${f.id}` }, h("kbd", raw, f.code), h("span", {}, f.title), f.id === "21" ? h("b", { class: "t-count", hidden: true }) : null))] : []; }), h("a", { href: "#/settings", class: "last" }, icon("settings"), "Settings"));
   return el;
 }
 function tape() {

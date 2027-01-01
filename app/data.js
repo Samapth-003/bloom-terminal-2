@@ -3,8 +3,9 @@
  * Real and sample records never mix: the mode decides which set exists.
  */
 import { BloomError, createDirectory, parseBatch, recordKey, stableStringify } from "../shared/bloom-core.js";
-import { mode } from "./prefs.js";
+import { mode, prefs } from "./prefs.js";
 import { FUNCTIONS, byId } from "./catalog.js";
+import { correct, likelySplits, splits } from "./splits.js";
 
 const at = (path) => new URL(`../${path}`, import.meta.url);
 const json = async (path) => { const r = await fetch(at(path)); if (!r.ok) throw new BloomError("UNAVAILABLE", "A part of the terminal could not be loaded. Check the connection and try again"); return r.json(); };
@@ -40,7 +41,7 @@ async function keep(id, records) {
 /* ---- telling screens and other tabs ---- */
 const listeners = new Set(), channel = "BroadcastChannel" in globalThis ? new BroadcastChannel("bloom-terminal") : null;
 const cache = new Map();
-function changed(id, tell = true) { cache.delete(id); for (const f of listeners) f(id); if (tell) channel?.postMessage(id); }
+function changed(id, tell = true) { cache.delete(id); if (id === "01") odd = null; for (const f of listeners) f(id); if (tell) channel?.postMessage(id); }
 if (channel) channel.onmessage = (e) => { if (typeof e.data === "string") changed(e.data, false); };
 /** fn(id) runs after the records of a function change, here or in another tab. Returns a way to stop. */
 export const onChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
@@ -80,8 +81,9 @@ export async function records(id) {
   })().catch((e) => { cache.delete(id); throw e; }));
   return cache.get(id);
 }
-/** Prices of some companies, or of every company for the newest `days` sessions. */
-export async function prices({ instruments = null, days = null } = {}) {
+/** Prices of some companies, or of every company for the newest `days` sessions. Confirmed splits and bonuses are corrected unless `asTraded`. */
+export async function prices({ asTraded = false, ...rest } = {}) { const rows = await traded(rest); return asTraded ? rows : correct(rows); }
+async function traded({ instruments = null, days = null } = {}) {
   if (mode === "live" && market) {
     const own = (await kept("01")).filter((r) => !instruments || instruments.includes(r.instrument));
     const all = new Map((await market.records({ ...(instruments ? { instruments } : {}), ...(days ? { days } : {}) })).map((r) => [recordKey(r), r]));
@@ -94,6 +96,18 @@ export async function prices({ instruments = null, days = null } = {}) {
   const dates = [...new Set(all.map((r) => r.at.slice(0, 10)))].slice(0, days), last = dates.at(-1) ?? "";
   return all.filter((r) => r.at.slice(0, 10) >= last);
 }
+let odd = null;
+/** Likely splits and bonuses nobody has answered yet, newest first: every company on its newest day, and the index companies, banks and watchlist over their whole history. */
+export const suspects = () => (odd ??= (async () => {
+  const keys = [...new Set([...prefs.get(`${mode}.watchlist`, []), ...companies.groups.flatMap((g) => g.members)])], seen = new Map();
+  for (const rows of [await prices({ instruments: keys, asTraded: true }), await prices({ days: 2, asTraded: true })]) {
+    const by = new Map(); for (const r of rows) if (r.instrument && !r.instrument.startsWith("FX:")) (by.get(r.instrument) ?? by.set(r.instrument, []).get(r.instrument)).push(r);
+    for (const [k, list] of by) for (const s of likelySplits(list)) seen.set(`${k} ${s.date}`, s);
+  }
+  return unanswered([...seen.values()]).sort((a, b) => (a.date < b.date ? 1 : -1));
+})().catch((e) => { odd = null; throw e; }));
+export const unanswered = (list) => { const known = new Set(splits.all().map((s) => `${s.instrument} ${s.date}`)); return list.filter((s) => !known.has(`${s.instrument} ${s.date}`)); };
+export function answerSplit(instrument, date, shares) { const rest = splits.all().filter((s) => s.instrument !== instrument || s.date !== date); splits.save(shares ? [...rest, { instrument, date, ...shares }] : rest); changed("01"); }
 export const hasPrices = async () => (await prices({ days: 1 })).length > 0;
 export const mine = async (id) => (await kept(id)).length + (id === "01" && market ? (await market.dates()).length : 0);
 

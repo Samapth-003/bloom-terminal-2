@@ -1,11 +1,13 @@
 self.BLOOM_FILES = {
- "version": "2246825b94d4",
+ "version": "15b20a853d7d",
  "list": [
   "./",
+  "app/banks.js",
   "app/boot.js",
   "app/brand.js",
   "app/catalog.js",
   "app/data.js",
+  "app/days.js",
   "app/host.js",
   "app/i18n-core.js",
   "app/i18n.js",
@@ -14,6 +16,7 @@ self.BLOOM_FILES = {
   "app/prefs.js",
   "app/screens.js",
   "app/shell.css",
+  "app/splits.js",
   "app/words/en.json",
   "app/words/hi.json",
   "app/words/index.json",

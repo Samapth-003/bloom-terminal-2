@@ -7,6 +7,7 @@ import { clear, errorText, h, notice } from "../shared/ui.js";
 import * as data from "./data.js";
 import { mode, prefs } from "./prefs.js";
 import { byId, sourceOf } from "./catalog.js";
+import { correct } from "./splits.js";
 
 const places = new Map();
 const shelf = (id) => `${mode}.${id}.`;
@@ -52,6 +53,8 @@ function place(id) {
   return places.get(id);
 }
 
+/** These need the price that really traded: valuation compares it with past earnings, the portfolio with what was paid, and exports show the source. */
+const AS_TRADED = new Set(["06", "07", "22"]);
 /** Lists of records for one function, each no longer than this device can hold. */
 async function gather(f) {
   const input = {}, missing = [];
@@ -69,13 +72,13 @@ async function gather(f) {
     if (from === "00") { input[name] = list; return; }
     if (byId(from)?.kind === "analysis") { const made = results(from); if (made[name]?.length) Object.assign(input, Object.fromEntries(Object.entries(made).filter(([, v]) => v?.length))); else missing.push(name); return; }
     if (mode === "sample" && f.ownSample) return; // currencies, commodities and contracts come with their own invented prices
-    const scope = f.scope?.[from], most = f.scope?.most ?? ROOM();
+    const asTraded = AS_TRADED.has(f.id), scope = f.scope?.[from], most = f.scope?.most ?? ROOM();
     let rows;
     if (from === "01" && scope) {
       const names = typeof scope === "function" ? [...(await scope()), ...list.filter((c) => c.kind === "index").map((c) => c.key)] : scope === "watched" ? watched() : scope === "company" ? [common.chosen].filter(Boolean) : scope === "holdings" ? held() : [];
-      const wide = f.scope.narrow ? [] : await data.prices({ days: scope === "recent" ? 25 : 1 }), deep = names.length ? await data.prices({ instruments: names }) : [], whole = new Set(names);
+      const wide = f.scope.narrow ? [] : await data.prices({ days: scope === "recent" ? 25 : 1, asTraded }), deep = names.length ? await data.prices({ instruments: names, asTraded }) : [], whole = new Set(names);
       rows = [...deep, ...wide.filter((r) => !whole.has(r.instrument))];
-    } else rows = await data.records(from);
+    } else { rows = await data.records(from); if (from === "01" && !asTraded) rows = correct(rows); }
     if (rows.length > most) rows = rows.slice(0, most);
     input[name] = rows; if (!rows.length) missing.push(name);
   }));

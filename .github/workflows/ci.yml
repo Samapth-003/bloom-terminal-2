@@ -14,3 +14,25 @@ jobs:
           node-version: 22
       - run: npm test
       - run: node tools/files.mjs --check
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The start file opens the terminal
+        shell: pwsh
+        run: |
+          $folder = Join-Path $env:RUNNER_TEMP 'bloom terminal (1)'
+          Copy-Item -Recurse . $folder
+          Start-Process -FilePath (Join-Path $folder 'Start Bloom Terminal.bat') -WorkingDirectory $env:TEMP
+          $ok = $false
+          foreach ($i in 1..20) { Start-Sleep 1; try { $page = Invoke-WebRequest http://localhost:8320/; if ($page.Content -match 'app/main.js') { $ok = $true; break } } catch { } }
+          if (-not $ok) { throw 'The terminal did not start' }
+          $script = Invoke-WebRequest http://localhost:8320/app/main.js
+          if ($script.Headers['Content-Type'] -notmatch 'javascript') { throw 'Wrong type' }
+          $ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' } | Select-Object -First 1).IPAddress
+          $place = (Invoke-WebRequest "http://${ip}:8320/" -MaximumRedirection 0 -SkipHttpErrorCheck -ErrorAction SilentlyContinue).Headers['Location']
+          "Network address leads to $place"
+          if ("$place" -ne 'http://localhost:8320/') { throw 'No redirect to the steady address' }
