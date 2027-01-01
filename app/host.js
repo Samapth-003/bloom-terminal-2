@@ -63,6 +63,8 @@ async function gather(f) {
     const own = [...(results(f.id).positions ?? []), ...f.inputs.filter(([, from]) => byId(from)?.kind === "analysis").flatMap(([, from]) => results(from).positions ?? [])].map((x) => x?.instrument);
     return [...new Set([...own, ...list.filter((c) => c.kind === "index").map((c) => c.key), common.chosen].filter((k) => k && data.companies.directory.resolve(k)))];
   };
+  // The index companies, the person's own list and the one on screen: enough to compare, and quick on a phone.
+  const watched = () => [...new Set([common.chosen, ...prefs.get(`${mode}.watchlist`, []), ...data.companies.groups.filter((g) => g.id !== "BANKS").flatMap((g) => g.members), ...held()].filter((k) => k && data.companies.directory.resolve(k)))];
   await Promise.all(f.inputs.map(async ([name, from]) => {
     if (from === "00") { input[name] = list; return; }
     if (byId(from)?.kind === "analysis") { const made = results(from); if (made[name]?.length) Object.assign(input, Object.fromEntries(Object.entries(made).filter(([, v]) => v?.length))); else missing.push(name); return; }
@@ -70,8 +72,8 @@ async function gather(f) {
     const scope = f.scope?.[from], most = f.scope?.most ?? ROOM();
     let rows;
     if (from === "01" && scope) {
-      const names = typeof scope === "function" ? [...(await scope()), ...list.filter((c) => c.kind === "index").map((c) => c.key)] : scope === "company" ? [common.chosen].filter(Boolean) : scope === "holdings" ? held() : [];
-      const wide = await data.prices({ days: scope === "recent" ? 25 : 1 }), deep = names.length ? await data.prices({ instruments: names }) : [], whole = new Set(names);
+      const names = typeof scope === "function" ? [...(await scope()), ...list.filter((c) => c.kind === "index").map((c) => c.key)] : scope === "watched" ? watched() : scope === "company" ? [common.chosen].filter(Boolean) : scope === "holdings" ? held() : [];
+      const wide = f.scope.narrow ? [] : await data.prices({ days: scope === "recent" ? 25 : 1 }), deep = names.length ? await data.prices({ instruments: names }) : [], whole = new Set(names);
       rows = [...deep, ...wide.filter((r) => !whole.has(r.instrument))];
     } else rows = await data.records(from);
     if (rows.length > most) rows = rows.slice(0, most);

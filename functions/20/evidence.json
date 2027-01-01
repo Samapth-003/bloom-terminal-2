@@ -1,0 +1,112 @@
+{
+ "tiers": {
+  "strong": {
+   "n": 32433,
+   "win": 34.7,
+   "stop": 39.4,
+   "time": 25.9,
+   "pos": 51.4,
+   "net": 1.45
+  },
+  "ordinary": {
+   "n": 119028,
+   "win": 29.6,
+   "stop": 49.2,
+   "time": 21.2,
+   "pos": 41.5,
+   "net": -0.35
+  },
+  "weak": {
+   "n": 26348,
+   "win": 28.1,
+   "stop": 52.6,
+   "time": 19.3,
+   "pos": 37.9,
+   "net": -0.75
+  }
+ },
+ "all": {
+  "n": 177809,
+  "win": 30.3,
+  "stop": 47.9,
+  "time": 21.8,
+  "pos": 42.8,
+  "net": -0.08
+ },
+ "range": {
+  "coverage": 76
+ },
+ "verdict": "Plans with the best scores did better than the rest in testing, but the difference is small enough that luck could explain it. In the newest six months there was no gain at all. Treat every plan as a worked example to question, not as a forecast.",
+ "setting": "500 companies, January 2024 to June 2026. For each year the model learned only from earlier years. Results are after costs of 0.35%. Plans from nearby days overlap, so there are far fewer separate cases than the counts suggest.",
+ "checks": [
+  "Newest data, 10 June to December 2026, 50 large companies, never seen by the model: no plan scored as stronger than usual, and all plans together lost 0.37% on average.",
+  "50 large companies, 2014 to 2026: the best scores gained 1.85% more per plan than others on the same day. The list holds companies that are large today, so this is flattering.",
+  "The 500 companies are those in the index in 2026. Companies that failed or dropped out are missing, which makes every result look better than it was.",
+  "About half of the best-scored plans still lost money."
+ ],
+ "compared": "Each model picked its best tenth of plans every day, January 2024 to June 2026. The gain is over the average plan that day. Trying several models makes it likelier that one looks good by chance.",
+ "models": [
+  {
+   "name": "Trees trained on the plan's result (used here)",
+   "extra": 0.78,
+   "verdict": "Held up in every year tested"
+  },
+  {
+   "name": "Buying what fell most in 5 days",
+   "extra": 0.25,
+   "verdict": "Could be luck"
+  },
+  {
+   "name": "Trees trained on exit or stop",
+   "extra": 0.16,
+   "verdict": "Could be luck"
+  },
+  {
+   "name": "Logistic regression",
+   "extra": 0.13,
+   "verdict": "Could be luck"
+  },
+  {
+   "name": "Neural network",
+   "extra": 0.06,
+   "verdict": "Could be luck"
+  },
+  {
+   "name": "Buying what rose most in a year",
+   "extra": 0.05,
+   "verdict": "Could be luck"
+  },
+  {
+   "name": "Volatility alone",
+   "extra": -0.09,
+   "verdict": "Could be luck"
+  }
+ ],
+ "aiCompared": "Large AI forecasting models were given 4,227 cases on 29 dates, 150 heavily traded companies each time. The gain is for their best fifth of plans.",
+ "aiModels": [
+  {
+   "name": "Trees used here, on the same cases",
+   "extra": 0.67,
+   "verdict": "Could be luck"
+  },
+  {
+   "name": "Chronos-3 small, Amazon, November 2026",
+   "extra": 0.38,
+   "verdict": "Could be luck"
+  },
+  {
+   "name": "Chronos-3 tiny, Amazon",
+   "extra": 0.28,
+   "verdict": "Could be luck"
+  },
+  {
+   "name": "Chronos-Bolt small, Amazon",
+   "extra": -0.72,
+   "verdict": "Worse than average"
+  }
+ ],
+ "ai": [
+  "None of the AI models guessed the price in 20 trading days better than simply assuming no change. The model used here is small, free, runs on this device and sends nothing anywhere.",
+  "Chat models such as Claude, GPT or Gemini were not used for prices. They have already read about past markets, so a test on past prices would flatter them, and there is no fair way yet to show they help."
+ ]
+}

@@ -1,0 +1,22 @@
+{
+  "api": 2,
+  "id": "20",
+  "name": "Bloom Entry and Exit Prices",
+  "title": "Entry and exit prices",
+  "description": "A price to buy at, a price to leave at and a stop for Indian shares, with how often such plans worked. It never places a trade.",
+  "repository": "bloom-entry-exit-prediction",
+  "version": "2.0.0",
+  "phase": 3,
+  "kind": "analysis",
+  "page": "index.html",
+  "inputs": [
+    {
+      "name": "quotes",
+      "from": "01"
+    },
+    {
+      "name": "events",
+      "from": "17"
+    }
+  ]
+}

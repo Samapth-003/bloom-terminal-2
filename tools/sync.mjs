@@ -18,6 +18,8 @@ const PATCHES = {
     ["page.js", "const loadJson = async (path) => globalThis.BLOOM_FILES?.[path] ?? (await fetch(path)).json();\n", ""]],
   // With prices alone, start from companies that trade a lot: the quality filter needs results.
   "05": [["page.js", `{ query: PRESETS[0].query, sector: "", sort: "marketCap"`, `{ ...(ctx.data.input.statements?.length ? { query: PRESETS[0].query, sort: "marketCap" } : { query: "turnover > 5 cr", sort: "turnover" }), sector: ""`]],
+  // The terminal sends it the index companies and the person's own list, not all 2,400.
+  "20": [["page.js", "Every company you have loaded", "Index companies and your watchlist"]],
   "19": [["page.js", `"On its own, this page keeps messages on your device. To share rooms, run the service and give your team its address and key. Everyone with the key can read and write, and names are typed by the sender, so share the key only with people you trust."`, `"Messages are kept on this device. To pass a discussion on, download it below and send the file. The other person imports it in the same place."`],
     ["page.js", `,\n    h("p", {}, "Inside the Bloom dashboard the server adds the signed-in person's name."))`, `)`]],
   "21": [["page.js", "window.parent !== window", "true"], ["page.js", "isSecureContext && !framed;", "isSecureContext;"],
@@ -155,7 +157,7 @@ for (const repo of readdirSync(from)) {
   const to = join(out, id), src = join(root, "src");
   rmSync(to, { recursive: true, force: true }); mkdirSync(to, { recursive: true });
   for (const name of readdirSync(src)) {
-    if (SHARED.includes(name)) continue;
+    if (SHARED.includes(name) || name === "start.js") continue; // start.js only sets the look of a page opened alone
     if (!/\.(js|css)$/.test(name)) { cpSync(join(src, name), join(to, name), { recursive: true }); continue; }
     let text = read(join(src, name));
     for (const [f, a, b] of PATCHES[id] ?? []) {
@@ -179,10 +181,11 @@ for (const repo of readdirSync(from)) {
   const tests = join(root, "test");
   if (existsSync(tests)) for (const t of readdirSync(tests)) if (t.endsWith(".js") && t !== "service.test.js") {
     const text = read(join(tests, t)).replaceAll("../src/", `../../functions/${id}/`).replaceAll("../shared/", "../../shared/").replace(/\.\.\/\.\.\/functions\/\d\d\/(lib|import|fundamentals|charges)\.js/g, "../../shared/$1.js").replaceAll("../../shared/bloom-service.js", "../support/bloom-service.js").replaceAll("../../shared/bloom-ui.js", "../../shared/ui.js").replaceAll(`test("manifest, symbols and offline list", `, `test("manifest, symbols and offline list", { skip: "about its own repository; tools/files.mjs --check covers the terminal" }, `).replaceAll("../tools/sources.mjs", "../support/sources-24.mjs").replaceAll("../bloom.json", `../../functions/${id}/bloom.json`);
-    if (text.includes("../cli.js")) continue; // the server and command line stay in the function's own repository
+    if (text.includes("../cli.js") || t === "hindi.test.js") continue; // the server and command line stay in the function's own repository
     mkdirSync(new URL(`../test/${id}/`, import.meta.url), { recursive: true });
     writeFileSync(new URL(`../test/${id}/${t}`, import.meta.url), text);
   }
+  if (existsSync(tests)) for (const t of readdirSync(tests)) if (t.endsWith(".json")) cpSync(join(tests, t), new URL(`../test/${id}/${t}`, import.meta.url).pathname);
   list.push(id);
 }
 console.log(`${list.length} functions: ${list.sort().join(" ")}`);

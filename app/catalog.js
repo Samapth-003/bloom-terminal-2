@@ -16,6 +16,7 @@ export const FUNCTIONS = [
   data("17", "EVT", "Corporate events", "company", "dividend bonus split agm results date calendar लाभांश कार्यक्रम"),
   data("16", "SUP", "Supply chain", "company", "supplier customer आपूर्ति"),
   item("04", "TA", "Technical analysis", "setup", "chart rsi macd candles support resistance चार्ट तकनीकी", { inputs: [["quotes", "01"]], scope: { "01": "company" } }),
+  item("20", "PLAN", "Entry and exit prices", "setup", "predict forecast entry exit stop target price plan signal अनुमान प्रवेश निकास", { inputs: [["quotes", "01"], ["events", "17"]], ownSample: true, scope: { "01": "watched", narrow: true } }),
   item("05", "SCR", "Stock screener", "setup", "filter find stocks स्क्रीनर छांटें", { inputs: [["quotes", "01"], ["statements", "03"], ["ownership", "10"]] }),
   item("13", "FNO", "Derivatives", "setup", "futures options open interest greeks वायदा विकल्प", { inputs: [["quotes", "01"]], ownSample: true }),
   item("21", "ALRT", "Alerts", "setup", "notify rule watch अलर्ट सूचना", { inputs: [["quotes", "01"], ["news", "02"], ["events", "17"], ["instruments", "00"]], scope: { "01": "recent" } }),

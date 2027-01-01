@@ -1,5 +1,5 @@
 self.BLOOM_FILES = {
- "version": "df942184db5e",
+ "version": "2246825b94d4",
  "list": [
   "./",
   "app/boot.js",
@@ -161,6 +161,16 @@ self.BLOOM_FILES = {
   "functions/19/page.js",
   "functions/19/sample.json",
   "functions/19/ui.js",
+  "functions/20/bloom.json",
+  "functions/20/evidence.json",
+  "functions/20/hi.json",
+  "functions/20/index.js",
+  "functions/20/kit.js",
+  "functions/20/model.json",
+  "functions/20/page.js",
+  "functions/20/place.js",
+  "functions/20/sample.json",
+  "functions/20/ui.js",
   "functions/21/bloom.json",
   "functions/21/feeds.js",
   "functions/21/index.js",
