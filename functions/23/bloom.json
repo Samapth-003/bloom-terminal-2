@@ -1,0 +1,34 @@
+{
+  "api": 2,
+  "id": "23",
+  "name": "Bloom AI Research",
+  "title": "Research",
+  "description": "Searches news, research, results and company events in English and Hindi, and shows the exact passage and source for every answer.",
+  "repository": "bloom-ai-research",
+  "version": "2.0.0",
+  "phase": 3,
+  "kind": "analysis",
+  "page": "index.html",
+  "inputs": [
+    {
+      "name": "news",
+      "from": "02"
+    },
+    {
+      "name": "statements",
+      "from": "03"
+    },
+    {
+      "name": "research",
+      "from": "11"
+    },
+    {
+      "name": "events",
+      "from": "17"
+    },
+    {
+      "name": "instruments",
+      "from": "00"
+    }
+  ]
+}

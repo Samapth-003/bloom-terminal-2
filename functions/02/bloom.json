@@ -1,0 +1,12 @@
+{
+  "api": 2,
+  "id": "02",
+  "name": "Bloom Financial News",
+  "title": "Financial news",
+  "description": "Indian market, policy and company news in one searchable list, in English and Indian languages.",
+  "repository": "bloom-financial-news",
+  "version": "2.0.0",
+  "phase": 1,
+  "kind": "data",
+  "page": "index.html"
+}

@@ -1,0 +1,12 @@
+{
+  "api": 2,
+  "id": "17",
+  "name": "Bloom Corporate Event Tracking",
+  "title": "Corporate events",
+  "description": "Results dates, meetings, dividends and other company events in India, on a calendar you can add to your phone.",
+  "repository": "bloom-corporate-event-tracking",
+  "version": "2.0.0",
+  "phase": 1,
+  "kind": "data",
+  "page": "index.html"
+}

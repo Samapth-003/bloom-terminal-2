@@ -1,0 +1,80 @@
+/**
+ * Brings a function's source from its own repository into the terminal.
+ *   node tools/sync.mjs <folder holding the repositories> [id ...]
+ * Each function keeps its own repository and still works alone. What the terminal changes is listed here, and a change
+ * that no longer fits stops the script, so nothing is dropped silently.
+ */
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { scope } from "./scope-css.mjs";
+
+const [from, ...only] = process.argv.slice(2);
+if (!from) throw new Error("Give the folder that holds the function repositories");
+const out = new URL("../functions/", import.meta.url).pathname;
+const SHARED = ["kit.js", "kit.css", "lib.js", "import.js", "fundamentals.js", "charges.js"]; // one copy for the whole terminal
+const PATCHES = {
+  "01": [["page.js", "await openMarket({ load: (name) => loadJson(`src/${name}`) })", "terminalMarket ?? { onChange() {} }"],
+    ["page.js", `import { openMarket } from "./market.js";`, `import { market as terminalMarket } from "../../app/data.js";`],
+    ["page.js", "const loadJson = async (path) => globalThis.BLOOM_FILES?.[path] ?? (await fetch(path)).json();\n", ""]],
+  "19": [["page.js", `"On its own, this page keeps messages on your device. To share rooms, run the service and give your team its address and key. Everyone with the key can read and write, and names are typed by the sender, so share the key only with people you trust."`, `"Messages are kept on this device. To pass a discussion on, download it below and send the file. The other person imports it in the same place."`],
+    ["page.js", `,\n    h("p", {}, "Inside the Bloom dashboard the server adds the signed-in person's name."))`, `)`]],
+  "21": [["page.js", "window.parent !== window", "true"], ["page.js", "isSecureContext && !framed;", "isSecureContext;"],
+    ["page.js", `document.title = (unread ? \`(\${unread}) \` : "") + "Bloom: Alerts";`, "unreadAlerts(unread);"],
+    ["page.js", `framed ? null : section("Notifications"`, `section("Notifications"`],
+    ["page.js", `framed ? null : h("div", { class: "row", style: { padding: "12px`, `h("div", { class: "row", style: { padding: "12px`],
+    ["page.js", "document.body.append(dialog)", "main.append(dialog)"],
+    ["page.js", `if (canNotify()) navigator.serviceWorker.register("sw.js").catch(() => {});\n`, ""],
+    ["page.js", "toast } from", "toast, unreadAlerts } from"]],
+  "22": [["page.js", `if ("serviceWorker" in navigator && window.parent === window && isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});`, ""]],
+  "23": [["page.js", "window.parent !== window", "true"], ["page.js", `if ("serviceWorker" in navigator && !framed && isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});`, ""],
+    ["page.js", "const LISTS = [", "const OWN = { documents: [] };\nconst LISTS = ["],
+    ["page.js", "if (framed) return;\n", `if (framed) {
+    const n = own.documents?.length ?? 0;
+    if (live) live.documents = own.documents ?? [];
+    return clear(library, h("p", { class: "muted" }, n ? \`\${formatNumber(n)} parts of your own documents are searched too. They stay on this device.\` : "Add your own notes, articles or annual reports to search them together with everything else."),
+      n ? h("div", {}, h("button", { type: "button", onclick: () => { own.documents = []; storage.remove("research.own"); drawLibrary(); rebuild(); search(); toast("Your documents were removed from this device"); } }, "Remove my documents")) : null);
+  }
+`],
+    ["page.js", "const OWN = { documents: [] };\n", ""],
+    ["page.js", `  framed ? null : h("section", { class: "panel" }, h("header", {}, h("h2", {}, "Your sources"))`, `  h("section", { class: "panel" }, h("header", {}, h("h2", {}, "Your documents"))`],
+    ["page.js", "function rebuild() {\n", "function rebuild() {\n  if (live) live.documents = own.documents ?? [];\n"]],
+};
+const read = (f) => readFileSync(f, "utf8"), list = [];
+for (const repo of readdirSync(from)) {
+  const root = join(from, repo), file = join(root, "bloom.json");
+  if (!existsSync(file)) continue;
+  const manifest = JSON.parse(read(file)), { id } = manifest;
+  if (only.length && !only.includes(id)) continue;
+  const to = join(out, id), src = join(root, "src");
+  rmSync(to, { recursive: true, force: true }); mkdirSync(to, { recursive: true });
+  for (const name of readdirSync(src)) {
+    if (SHARED.includes(name)) continue;
+    if (!/\.(js|css)$/.test(name)) { cpSync(join(src, name), join(to, name), { recursive: true }); continue; }
+    let text = read(join(src, name));
+    for (const [f, a, b] of PATCHES[id] ?? []) {
+      if (f !== name) continue;
+      if (!text.includes(a)) throw new Error(`${repo}/src/${name} no longer has: ${a.slice(0, 90)}`);
+      text = text.replaceAll(a, b);
+    }
+    if (name.endsWith(".css")) text = scope(text, `.fn-${id}`);
+    else text = text.replaceAll('"../shared/bloom-ui.js"', /connectFrame|storage|mountPage|shareResult/.test(text) || name === "page.js" ? '"./ui.js"' : '"../../shared/ui.js"').replaceAll('"../shared/bloom-core.js"', '"../../shared/bloom-core.js"')
+      .replace(/"\.\/(lib|import|fundamentals|charges)\.js"/g, '"../../shared/$1.js"');
+    if (/window\.parent|document\.body|location\.hash|localStorage/.test(text)) console.warn(`look at ${id}/${name}: it reaches outside its own screen`);
+    writeFileSync(join(to, name), text);
+  }
+  writeFileSync(join(to, "ui.js"), `export * from "../../shared/ui.js";\nimport { placeOf } from "../../app/host.js";\nexport const { mountPage, connectFrame, storage, shareResult, saveThroughDashboard, removeMine, unreadAlerts, feeds, company, tabs } = placeOf("${id}");\n`);
+  const page = read(join(to, "page.js"));
+  if (page.includes('"./kit.js"')) writeFileSync(join(to, "kit.js"), manifest.kind === "data"
+    ? `export * from "../../shared/data-kit.js";\nimport * as ui from "./ui.js";\nimport { dataKit } from "../../shared/data-kit.js";\nexport const { startPage, remember } = dataKit(ui, ${JSON.stringify({ title: manifest.title, description: manifest.description })});\n`
+    : `export * from "../../shared/analysis-kit.js";\nimport * as ui from "./ui.js";\nimport { analysisKit } from "../../shared/analysis-kit.js";\nexport const { app, store } = analysisKit(ui);\n`);
+  writeFileSync(join(to, "bloom.json"), JSON.stringify(manifest, null, 2) + "\n");
+  const tests = join(root, "test");
+  if (existsSync(tests)) for (const t of readdirSync(tests)) if (t.endsWith(".js") && t !== "service.test.js") {
+    const text = read(join(tests, t)).replaceAll("../src/", `../../functions/${id}/`).replaceAll("../shared/", "../../shared/").replace(/\.\.\/\.\.\/functions\/\d\d\/(lib|import|fundamentals|charges)\.js/g, "../../shared/$1.js").replaceAll("../../shared/bloom-service.js", "../support/bloom-service.js").replaceAll("../../shared/bloom-ui.js", "../../shared/ui.js").replaceAll("../bloom.json", `../../functions/${id}/bloom.json`);
+    if (text.includes("../cli.js")) continue; // the server and command line stay in the function's own repository
+    mkdirSync(new URL(`../test/${id}/`, import.meta.url), { recursive: true });
+    writeFileSync(new URL(`../test/${id}/${t}`, import.meta.url), text);
+  }
+  list.push(id);
+}
+console.log(`${list.length} functions: ${list.sort().join(" ")}`);

@@ -1,0 +1,13 @@
+{
+  "api": 2,
+  "id": "01",
+  "name": "Bloom Market Data",
+  "title": "Market data",
+  "description": "Every NSE company, grouped by Bank Nifty, Nifty 50 and Sensex, with prices and charts from files you load.",
+  "repository": "bloom-real-time-market-data",
+  "version": "2.1.0",
+  "phase": 1,
+  "kind": "data",
+  "page": "index.html",
+  "segment": "equity"
+}

@@ -1,0 +1,19 @@
+/* Reads the two files NSE offers for free: the daily F&O bhavcopy and the option chain download. */
+import { need, parseCSV, parseDate, parseNumber, mapColumns, toInstrument, todayIST } from "../../shared/lib.js";
+import { lotFor } from "./index.js";
+const INDEX = { NIFTY: "NSE:NIFTY", BANKNIFTY: "NSE:BANKNIFTY", FINNIFTY: "NSE:FINNIFTY", MIDCPNIFTY: "NSE:MIDCPNIFTY", NIFTYNXT50: "NSE:NIFTYNXT50", SENSEX: "BSE:SENSEX", BANKEX: "BSE:BANKEX", SX50: "BSE:SENSEX50", SENSEX50: "BSE:SENSEX50" };
+export const keyOf = (s) => INDEX[s.trim().toUpperCase()] ?? toInstrument(s);
+const N = { type: "number" }, KIND = (v) => (/^(ce|call|c)$/i.test(v) ? "call" : /^(pe|put|p)$/i.test(v) ? "put" : "future");
+const COLUMNS = { underlying: { names: ["TckrSymb", "Symbol", "Underlying"], required: true }, expiry: { names: ["XpryDt", "Expiry", "Expiry Date", "EXPIRY_DT"], type: "date", required: true }, strike: { names: ["StrkPric", "Strike", "Strike Price", "STRIKE_PR"], ...N }, option: { names: ["OptnTp", "Option Type", "OPTION_TYP", "Type", "Kind"] }, date: { names: ["TradDt", "Date", "Timestamp", "at"], type: "date", required: true }, price: { names: ["SttlmPric", "ClsPric", "Close", "Price", "LTP", "SETTLE_PR"], ...N }, close: { names: ["ClsPric"], ...N }, openInterest: { names: ["OpnIntrst", "OPEN_INT", "Open Interest", "OI"], ...N }, openInterestChange: { names: ["ChngInOpnIntrst", "CHG_IN_OI", "Change in OI"], ...N }, volume: { names: ["TtlTradgVol", "Volume", "CONTRACTS"], ...N }, previousClose: { names: ["PrvsClsgPric", "Previous Close"], ...N }, spot: { names: ["UndrlygPric", "Spot", "Underlying Price"], ...N }, lot: { names: ["NewBrdLotQty", "Lot", "Lot Size"], ...N } };
+/* Traded or held contracts only. For options the last traded price is used when there were trades. */
+export function readDaily(records) {
+  const out = mapColumns(records, COLUMNS).filter((r) => r.openInterest > 0 || r.volume > 0 || (r.openInterest === undefined && r.price > 0)).map(({ option, date, close, price, strike, ...r }) => { const kind = KIND(option ?? ""); return { ...r, underlying: keyOf(r.underlying), kind, ...(kind === "future" ? {} : { strike }), at: date + "T15:30:00+05:30", price: (kind !== "future" && r.volume > 0 && close > 0 ? close : price) ?? close ?? 0 }; });
+  need(out.length, "No contract in this file has trades or open interest"); return out;
+}
+/* option-chain-ED-NIFTY-05-Jan-2027.csv: calls on the left, puts on the right, open interest in lots. */
+export const isChain = (txt) => /(^|\n)[^\n]*CHNG IN OI[^\n]*STRIKE/i.test(txt.slice(0, 2000));
+export function readChain(txt, name, today = todayIST()) {
+  const m = name.match(/([A-Z0-9&]+)-(\d{1,2}-[A-Za-z]{3}-\d{4})/i), expiry = m && parseDate(m[2]); need(expiry, "Keep the file name NSE gave it, such as option-chain-ED-NIFTY-05-Jan-2027.csv. The symbol and expiry are only in the name"); const underlying = keyOf(m[1]), lot = lotFor(underlying, expiry) ?? undefined;
+  const lines = txt.replace(/^\ufeff/, "").split(/\r?\n/), h = lines.findIndex((l) => /STRIKE/i.test(l) && /OI/i.test(l)), side = ["oi", "choi", "vol", "iv", "ltp", "chng", "bq", "bid", "ask", "aq"], head = ["a", ...side.map((x) => "c_" + x), "strike", "p_bq", "p_bid", "p_ask", "p_aq", "p_chng", "p_ltp", "p_iv", "p_vol", "p_choi", "p_oi", "z"]; need(lines[h].split(",").length >= 22, "This option chain file has a layout this tool doesn't know");
+  return parseCSV([head.join(","), ...lines.slice(h + 1)].join("\n")).flatMap((r) => { const strike = parseNumber(r.strike); if (!strike) return []; return [["call", "c_"], ["put", "p_"]].map(([kind, k]) => { const v = (x) => parseNumber(r[k + x]), u = lot ?? 1; return { underlying, kind, expiry, strike, at: today + "T15:30:00+05:30", price: v("ltp") ?? 0, openInterest: (v("oi") ?? 0) * u, openInterestChange: (v("choi") ?? 0) * u, volume: (v("vol") ?? 0) * u, ...(lot ? { lot } : {}) }; }); });
+}

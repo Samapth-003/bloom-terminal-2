@@ -1,0 +1,22 @@
+{
+  "api": 2,
+  "id": "18",
+  "name": "Bloom News Analytics",
+  "title": "News analytics",
+  "description": "Tone, events, topics and repeated stories in Indian business news, company by company, in English and Hindi.",
+  "repository": "bloom-news-analytics",
+  "version": "2.0.0",
+  "phase": 2,
+  "kind": "analysis",
+  "page": "index.html",
+  "inputs": [
+    {
+      "name": "news",
+      "from": "02"
+    },
+    {
+      "name": "companies",
+      "from": "00"
+    }
+  ]
+}

@@ -1,0 +1,928 @@
+{
+  "sample": true,
+  "note": "Sample data. Companies, prices, news and events are made up.",
+  "now": "2026-12-30T15:45:00+05:30",
+  "instruments": [
+    {
+      "key": "SAMPLE:TRIVA",
+      "name": "Triva Systems",
+      "kind": "equity",
+      "sector": "Technology"
+    },
+    {
+      "key": "SAMPLE:NAVRA",
+      "name": "Navra Power",
+      "kind": "equity",
+      "sector": "Energy"
+    },
+    {
+      "key": "SAMPLE:VEDIN",
+      "name": "Vedin Finance",
+      "kind": "equity",
+      "sector": "Finance"
+    },
+    {
+      "key": "SAMPLE:KOSHI",
+      "name": "Koshi Mobility",
+      "kind": "equity",
+      "sector": "Automotive"
+    },
+    {
+      "key": "SAMPLE:ARVEX",
+      "name": "Arvex Materials",
+      "kind": "equity",
+      "sector": "Materials"
+    },
+    {
+      "key": "SAMPLE:MEYRA",
+      "name": "Meyra Networks",
+      "kind": "equity",
+      "sector": "Telecom"
+    },
+    {
+      "key": "SAMPLE:MARKET",
+      "name": "Sample Market Index",
+      "kind": "index"
+    }
+  ],
+  "rules": [
+    {
+      "id": "triva-high",
+      "name": "Triva above ₹1,450",
+      "type": "price",
+      "instruments": [
+        "SAMPLE:TRIVA"
+      ],
+      "conditions": [
+        {
+          "is": "price_above",
+          "value": 1450
+        }
+      ],
+      "repeat": "daily"
+    },
+    {
+      "id": "falls",
+      "name": "Any company down 3%",
+      "type": "price",
+      "conditions": [
+        {
+          "is": "fall_pct",
+          "value": 3
+        }
+      ],
+      "repeat": "daily"
+    },
+    {
+      "id": "band",
+      "name": "Near the upper price band on heavy volume",
+      "type": "price",
+      "conditions": [
+        {
+          "is": "near_upper_band",
+          "value": 0.5
+        },
+        {
+          "is": "volume_times_average",
+          "value": 2
+        }
+      ],
+      "urgent": true
+    },
+    {
+      "id": "chips",
+      "name": "Chip design news",
+      "type": "text",
+      "any": [
+        "chip design",
+        "semiconductor"
+      ]
+    },
+    {
+      "id": "results",
+      "name": "Results reminders",
+      "type": "event",
+      "kinds": [
+        "Results"
+      ],
+      "daysBefore": [
+        15,
+        5,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "halt",
+      "name": "Index circuit breaker",
+      "type": "breaker",
+      "instruments": [
+        "SAMPLE:MARKET"
+      ]
+    }
+  ],
+  "quotes": [
+    {
+      "uid": "sample-01-1",
+      "instrument": "SAMPLE:TRIVA",
+      "quality": "sample",
+      "at": "2026-12-30T09:30:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 1425.8,
+      "previousClose": 1424.4,
+      "volume": 120000,
+      "averageVolume": 380000,
+      "upperCircuit": 1709.3,
+      "lowerCircuit": 1139.5,
+      "high52w": 1453,
+      "low52w": 997
+    },
+    {
+      "uid": "sample-01-2",
+      "instrument": "SAMPLE:TRIVA",
+      "quality": "sample",
+      "at": "2026-12-30T10:45:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 1432.95,
+      "previousClose": 1424.4,
+      "volume": 90000,
+      "averageVolume": 380000,
+      "upperCircuit": 1709.3,
+      "lowerCircuit": 1139.5,
+      "high52w": 1453,
+      "low52w": 997
+    },
+    {
+      "uid": "sample-01-3",
+      "instrument": "SAMPLE:TRIVA",
+      "quality": "sample",
+      "at": "2026-12-30T12:00:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 1440.05,
+      "previousClose": 1424.4,
+      "volume": 60000,
+      "averageVolume": 380000,
+      "upperCircuit": 1709.3,
+      "lowerCircuit": 1139.5,
+      "high52w": 1453,
+      "low52w": 997
+    },
+    {
+      "uid": "sample-01-4",
+      "instrument": "SAMPLE:TRIVA",
+      "quality": "sample",
+      "at": "2026-12-30T13:15:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 1451.45,
+      "previousClose": 1424.4,
+      "volume": 80000,
+      "averageVolume": 380000,
+      "upperCircuit": 1709.3,
+      "lowerCircuit": 1139.5,
+      "high52w": 1453,
+      "low52w": 997
+    },
+    {
+      "uid": "sample-01-5",
+      "instrument": "SAMPLE:TRIVA",
+      "quality": "sample",
+      "at": "2026-12-30T14:30:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 1461.45,
+      "previousClose": 1424.4,
+      "volume": 110000,
+      "averageVolume": 380000,
+      "upperCircuit": 1709.3,
+      "lowerCircuit": 1139.5,
+      "high52w": 1453,
+      "low52w": 997
+    },
+    {
+      "uid": "sample-01-6",
+      "instrument": "SAMPLE:NAVRA",
+      "quality": "sample",
+      "at": "2026-12-30T09:30:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 611.1,
+      "previousClose": 612.3,
+      "volume": 120000,
+      "averageVolume": 380000,
+      "upperCircuit": 734.75,
+      "lowerCircuit": 489.85,
+      "high52w": 796,
+      "low52w": 429
+    },
+    {
+      "uid": "sample-01-7",
+      "instrument": "SAMPLE:NAVRA",
+      "quality": "sample",
+      "at": "2026-12-30T10:45:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 606.8,
+      "previousClose": 612.3,
+      "volume": 90000,
+      "averageVolume": 380000,
+      "upperCircuit": 734.75,
+      "lowerCircuit": 489.85,
+      "high52w": 796,
+      "low52w": 429
+    },
+    {
+      "uid": "sample-01-8",
+      "instrument": "SAMPLE:NAVRA",
+      "quality": "sample",
+      "at": "2026-12-30T12:00:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 603.75,
+      "previousClose": 612.3,
+      "volume": 60000,
+      "averageVolume": 380000,
+      "upperCircuit": 734.75,
+      "lowerCircuit": 489.85,
+      "high52w": 796,
+      "low52w": 429
+    },
+    {
+      "uid": "sample-01-9",
+      "instrument": "SAMPLE:NAVRA",
+      "quality": "sample",
+      "at": "2026-12-30T13:15:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 598.85,
+      "previousClose": 612.3,
+      "volume": 80000,
+      "averageVolume": 380000,
+      "upperCircuit": 734.75,
+      "lowerCircuit": 489.85,
+      "high52w": 796,
+      "low52w": 429
+    },
+    {
+      "uid": "sample-01-10",
+      "instrument": "SAMPLE:NAVRA",
+      "quality": "sample",
+      "at": "2026-12-30T14:30:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 591.5,
+      "previousClose": 612.3,
+      "volume": 110000,
+      "averageVolume": 380000,
+      "upperCircuit": 734.75,
+      "lowerCircuit": 489.85,
+      "high52w": 796,
+      "low52w": 429
+    },
+    {
+      "uid": "sample-01-11",
+      "instrument": "SAMPLE:VEDIN",
+      "quality": "sample",
+      "at": "2026-12-30T09:30:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 2380,
+      "previousClose": 2380,
+      "volume": 120000,
+      "averageVolume": 380000,
+      "upperCircuit": 2856,
+      "lowerCircuit": 1904,
+      "high52w": 3094,
+      "low52w": 1666
+    },
+    {
+      "uid": "sample-01-12",
+      "instrument": "SAMPLE:VEDIN",
+      "quality": "sample",
+      "at": "2026-12-30T10:45:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 2384.75,
+      "previousClose": 2380,
+      "volume": 90000,
+      "averageVolume": 380000,
+      "upperCircuit": 2856,
+      "lowerCircuit": 1904,
+      "high52w": 3094,
+      "low52w": 1666
+    },
+    {
+      "uid": "sample-01-13",
+      "instrument": "SAMPLE:VEDIN",
+      "quality": "sample",
+      "at": "2026-12-30T12:00:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 2382.4,
+      "previousClose": 2380,
+      "volume": 60000,
+      "averageVolume": 380000,
+      "upperCircuit": 2856,
+      "lowerCircuit": 1904,
+      "high52w": 3094,
+      "low52w": 1666
+    },
+    {
+      "uid": "sample-01-14",
+      "instrument": "SAMPLE:VEDIN",
+      "quality": "sample",
+      "at": "2026-12-30T13:15:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 2387.15,
+      "previousClose": 2380,
+      "volume": 80000,
+      "averageVolume": 380000,
+      "upperCircuit": 2856,
+      "lowerCircuit": 1904,
+      "high52w": 3094,
+      "low52w": 1666
+    },
+    {
+      "uid": "sample-01-15",
+      "instrument": "SAMPLE:VEDIN",
+      "quality": "sample",
+      "at": "2026-12-30T14:30:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 2384.75,
+      "previousClose": 2380,
+      "volume": 110000,
+      "averageVolume": 380000,
+      "upperCircuit": 2856,
+      "lowerCircuit": 1904,
+      "high52w": 3094,
+      "low52w": 1666
+    },
+    {
+      "uid": "sample-01-16",
+      "instrument": "SAMPLE:KOSHI",
+      "quality": "sample",
+      "at": "2026-12-30T09:30:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 186,
+      "previousClose": 184.5,
+      "volume": 120000,
+      "averageVolume": 380000,
+      "upperCircuit": 193.75,
+      "lowerCircuit": 175.3,
+      "high52w": 240,
+      "low52w": 129
+    },
+    {
+      "uid": "sample-01-17",
+      "instrument": "SAMPLE:KOSHI",
+      "quality": "sample",
+      "at": "2026-12-30T10:45:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 188.2,
+      "previousClose": 184.5,
+      "volume": 90000,
+      "averageVolume": 380000,
+      "upperCircuit": 193.75,
+      "lowerCircuit": 175.3,
+      "high52w": 240,
+      "low52w": 129
+    },
+    {
+      "uid": "sample-01-18",
+      "instrument": "SAMPLE:KOSHI",
+      "quality": "sample",
+      "at": "2026-12-30T12:00:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 190.6,
+      "previousClose": 184.5,
+      "volume": 60000,
+      "averageVolume": 380000,
+      "upperCircuit": 193.75,
+      "lowerCircuit": 175.3,
+      "high52w": 240,
+      "low52w": 129
+    },
+    {
+      "uid": "sample-01-19",
+      "instrument": "SAMPLE:KOSHI",
+      "quality": "sample",
+      "at": "2026-12-30T13:15:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 192.25,
+      "previousClose": 184.5,
+      "volume": 80000,
+      "averageVolume": 380000,
+      "upperCircuit": 193.75,
+      "lowerCircuit": 175.3,
+      "high52w": 240,
+      "low52w": 129
+    },
+    {
+      "uid": "sample-01-20",
+      "instrument": "SAMPLE:KOSHI",
+      "quality": "sample",
+      "at": "2026-12-30T14:30:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 193.35,
+      "previousClose": 184.5,
+      "volume": 900000,
+      "averageVolume": 380000,
+      "upperCircuit": 193.75,
+      "lowerCircuit": 175.3,
+      "high52w": 240,
+      "low52w": 129
+    },
+    {
+      "uid": "sample-01-21",
+      "instrument": "SAMPLE:ARVEX",
+      "quality": "sample",
+      "at": "2026-12-30T09:30:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 96.3,
+      "previousClose": 96.2,
+      "volume": 120000,
+      "averageVolume": 380000,
+      "upperCircuit": 115.45,
+      "lowerCircuit": 76.95,
+      "high52w": 125,
+      "low52w": 67
+    },
+    {
+      "uid": "sample-01-22",
+      "instrument": "SAMPLE:ARVEX",
+      "quality": "sample",
+      "at": "2026-12-30T10:45:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 96.1,
+      "previousClose": 96.2,
+      "volume": 90000,
+      "averageVolume": 380000,
+      "upperCircuit": 115.45,
+      "lowerCircuit": 76.95,
+      "high52w": 125,
+      "low52w": 67
+    },
+    {
+      "uid": "sample-01-23",
+      "instrument": "SAMPLE:ARVEX",
+      "quality": "sample",
+      "at": "2026-12-30T12:00:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 96.2,
+      "previousClose": 96.2,
+      "volume": 60000,
+      "averageVolume": 380000,
+      "upperCircuit": 115.45,
+      "lowerCircuit": 76.95,
+      "high52w": 125,
+      "low52w": 67
+    },
+    {
+      "uid": "sample-01-24",
+      "instrument": "SAMPLE:ARVEX",
+      "quality": "sample",
+      "at": "2026-12-30T13:15:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 96.4,
+      "previousClose": 96.2,
+      "volume": 80000,
+      "averageVolume": 380000,
+      "upperCircuit": 115.45,
+      "lowerCircuit": 76.95,
+      "high52w": 125,
+      "low52w": 67
+    },
+    {
+      "uid": "sample-01-25",
+      "instrument": "SAMPLE:ARVEX",
+      "quality": "sample",
+      "at": "2026-12-30T14:30:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 96.3,
+      "previousClose": 96.2,
+      "volume": 110000,
+      "averageVolume": 380000,
+      "upperCircuit": 115.45,
+      "lowerCircuit": 76.95,
+      "high52w": 125,
+      "low52w": 67
+    },
+    {
+      "uid": "sample-01-26",
+      "instrument": "SAMPLE:MEYRA",
+      "quality": "sample",
+      "at": "2026-12-30T09:30:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 744.6,
+      "previousClose": 743.1,
+      "volume": 120000,
+      "averageVolume": 380000,
+      "upperCircuit": 891.7,
+      "lowerCircuit": 594.5,
+      "high52w": 966,
+      "low52w": 520
+    },
+    {
+      "uid": "sample-01-27",
+      "instrument": "SAMPLE:MEYRA",
+      "quality": "sample",
+      "at": "2026-12-30T10:45:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 746.05,
+      "previousClose": 743.1,
+      "volume": 90000,
+      "averageVolume": 380000,
+      "upperCircuit": 891.7,
+      "lowerCircuit": 594.5,
+      "high52w": 966,
+      "low52w": 520
+    },
+    {
+      "uid": "sample-01-28",
+      "instrument": "SAMPLE:MEYRA",
+      "quality": "sample",
+      "at": "2026-12-30T12:00:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 749.8,
+      "previousClose": 743.1,
+      "volume": 60000,
+      "averageVolume": 380000,
+      "upperCircuit": 891.7,
+      "lowerCircuit": 594.5,
+      "high52w": 966,
+      "low52w": 520
+    },
+    {
+      "uid": "sample-01-29",
+      "instrument": "SAMPLE:MEYRA",
+      "quality": "sample",
+      "at": "2026-12-30T13:15:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 752,
+      "previousClose": 743.1,
+      "volume": 80000,
+      "averageVolume": 380000,
+      "upperCircuit": 891.7,
+      "lowerCircuit": 594.5,
+      "high52w": 966,
+      "low52w": 520
+    },
+    {
+      "uid": "sample-01-30",
+      "instrument": "SAMPLE:MEYRA",
+      "quality": "sample",
+      "at": "2026-12-30T14:30:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 750.55,
+      "previousClose": 743.1,
+      "volume": 110000,
+      "averageVolume": 380000,
+      "upperCircuit": 891.7,
+      "lowerCircuit": 594.5,
+      "high52w": 966,
+      "low52w": 520
+    },
+    {
+      "uid": "sample-idx-0",
+      "instrument": "SAMPLE:MARKET",
+      "quality": "sample",
+      "at": "2026-12-30T10:00:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 24925,
+      "previousClose": 25000,
+      "volume": 0
+    },
+    {
+      "uid": "sample-idx-1",
+      "instrument": "SAMPLE:MARKET",
+      "quality": "sample",
+      "at": "2026-12-30T11:00:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 24875,
+      "previousClose": 25000,
+      "volume": 0
+    },
+    {
+      "uid": "sample-idx-2",
+      "instrument": "SAMPLE:MARKET",
+      "quality": "sample",
+      "at": "2026-12-30T12:00:00+05:30",
+      "source": {
+        "name": "Sample prices"
+      },
+      "price": 24900,
+      "previousClose": 25000,
+      "volume": 0
+    }
+  ],
+  "news": [
+    {
+      "uid": "sample-02-1",
+      "at": "2026-12-30T09:42:00Z",
+      "title": "Triva opens a second chip design centre in Hyderabad",
+      "category": "Technology",
+      "body": "The new engineering team will work on monitoring systems for energy and transport customers.",
+      "instrument": "SAMPLE:TRIVA",
+      "source": {
+        "name": "Sample Newswire"
+      },
+      "quality": "sample"
+    },
+    {
+      "uid": "sample-02-2",
+      "at": "2026-12-30T09:08:00Z",
+      "title": "Navra completes the first stage of its solar expansion",
+      "category": "Energy",
+      "body": "Trial operations have begun at the first of two planned sites in Gujarat.",
+      "instrument": "SAMPLE:NAVRA",
+      "source": {
+        "name": "Sample Newswire"
+      },
+      "quality": "sample"
+    },
+    {
+      "uid": "sample-02-3",
+      "at": "2026-12-30T08:34:00Z",
+      "title": "Vedin expands its digital services for small businesses",
+      "category": "Finance",
+      "body": "The new portal brings invoices and payment records into one view.",
+      "instrument": "SAMPLE:VEDIN",
+      "source": {
+        "name": "Sample Newswire"
+      },
+      "quality": "sample"
+    },
+    {
+      "uid": "sample-02-4",
+      "at": "2026-12-30T08:00:00Z",
+      "title": "Koshi begins testing modular battery packs",
+      "category": "Automotive",
+      "body": "The pilot programme covers city buses and short-distance freight vehicles.",
+      "instrument": "SAMPLE:KOSHI",
+      "source": {
+        "name": "Sample Newswire"
+      },
+      "quality": "sample"
+    },
+    {
+      "uid": "sample-02-5",
+      "at": "2026-12-30T07:26:00Z",
+      "title": "Arvex updates its recycling capacity estimates",
+      "category": "Materials",
+      "body": "A review of processing lines shows more room for recovered material.",
+      "instrument": "SAMPLE:ARVEX",
+      "source": {
+        "name": "Sample Newswire"
+      },
+      "quality": "sample"
+    },
+    {
+      "uid": "sample-02-6",
+      "at": "2026-12-30T06:52:00Z",
+      "title": "Meyra adds network capacity in coastal districts",
+      "category": "Telecom",
+      "body": "The operator has connected the first group of additional towers.",
+      "instrument": "SAMPLE:MEYRA",
+      "source": {
+        "name": "Sample Newswire"
+      },
+      "quality": "sample"
+    },
+    {
+      "uid": "sample-02-7",
+      "at": "2026-12-30T06:18:00Z",
+      "title": "Triva and Meyra extend network monitoring pilot",
+      "category": "Technology",
+      "body": "The trial adds remote diagnostics across a second group of sites.",
+      "instrument": "SAMPLE:TRIVA",
+      "source": {
+        "name": "Sample Newswire"
+      },
+      "quality": "sample"
+    },
+    {
+      "uid": "sample-02-8",
+      "at": "2026-12-30T05:44:00Z",
+      "title": "Navra starts work on an energy storage pilot",
+      "category": "Energy",
+      "body": "Researchers will compare grid demand at different times of day.",
+      "instrument": "SAMPLE:NAVRA",
+      "source": {
+        "name": "Sample Newswire"
+      },
+      "quality": "sample"
+    }
+  ],
+  "events": [
+    {
+      "uid": "sample-17-9",
+      "at": "2026-12-28T10:00:00Z",
+      "kind": "Results",
+      "title": "Arvex Materials quarterly results",
+      "detail": "The company will review its quarterly financial statements and hold an open webcast.",
+      "instrument": "SAMPLE:ARVEX",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "eventAt": "2027-01-19T06:00:00Z"
+    },
+    {
+      "uid": "sample-17-7",
+      "at": "2026-12-28T10:00:00Z",
+      "kind": "Results",
+      "title": "Koshi Mobility quarterly results",
+      "detail": "The company will review its quarterly financial statements and hold an open webcast.",
+      "instrument": "SAMPLE:KOSHI",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "eventAt": "2027-01-15T06:00:00Z"
+    },
+    {
+      "uid": "sample-17-5",
+      "at": "2026-12-28T10:00:00Z",
+      "kind": "Results",
+      "title": "Vedin Finance quarterly results",
+      "detail": "The company will review its quarterly financial statements and hold an open webcast.",
+      "instrument": "SAMPLE:VEDIN",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "eventAt": "2027-01-11T06:00:00Z"
+    },
+    {
+      "uid": "sample-17-3",
+      "at": "2026-12-28T10:00:00Z",
+      "kind": "Results",
+      "title": "Navra Power quarterly results",
+      "detail": "The company will review its quarterly financial statements and hold an open webcast.",
+      "instrument": "SAMPLE:NAVRA",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "eventAt": "2027-01-07T06:00:00Z"
+    },
+    {
+      "uid": "sample-17-11",
+      "at": "2026-12-28T10:00:00Z",
+      "kind": "Results",
+      "title": "Meyra Networks quarterly results",
+      "detail": "The company will review its quarterly financial statements and hold an open webcast.",
+      "instrument": "SAMPLE:MEYRA",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "eventAt": "2027-01-23T06:00:00Z"
+    },
+    {
+      "uid": "sample-17-1",
+      "at": "2026-12-28T10:00:00Z",
+      "kind": "Results",
+      "title": "Triva Systems quarterly results",
+      "detail": "The company will review its quarterly financial statements and hold an open webcast.",
+      "instrument": "SAMPLE:TRIVA",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "eventAt": "2027-01-03T06:00:00Z"
+    },
+    {
+      "uid": "sample-17-8",
+      "at": "2026-12-02T10:00:00Z",
+      "kind": "Meeting",
+      "title": "Koshi Mobility shareholder meeting",
+      "detail": "Ordinary business and appointment of directors.",
+      "instrument": "SAMPLE:KOSHI",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "eventAt": "2026-12-17T07:00:00Z"
+    },
+    {
+      "uid": "sample-17-6",
+      "at": "2026-12-02T10:00:00Z",
+      "kind": "Meeting",
+      "title": "Vedin Finance shareholder meeting",
+      "detail": "Ordinary business and appointment of directors.",
+      "instrument": "SAMPLE:VEDIN",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "eventAt": "2026-12-18T07:00:00Z"
+    },
+    {
+      "uid": "sample-17-4",
+      "at": "2026-12-02T10:00:00Z",
+      "kind": "Meeting",
+      "title": "Navra Power shareholder meeting",
+      "detail": "Ordinary business and appointment of directors.",
+      "instrument": "SAMPLE:NAVRA",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "eventAt": "2026-12-19T07:00:00Z"
+    },
+    {
+      "uid": "sample-17-2",
+      "at": "2026-12-02T10:00:00Z",
+      "kind": "Meeting",
+      "title": "Triva Systems shareholder meeting",
+      "detail": "Ordinary business and appointment of directors.",
+      "instrument": "SAMPLE:TRIVA",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "eventAt": "2026-12-20T07:00:00Z"
+    },
+    {
+      "uid": "sample-17-12",
+      "at": "2026-12-02T10:00:00Z",
+      "kind": "Meeting",
+      "title": "Meyra Networks shareholder meeting",
+      "detail": "Ordinary business and appointment of directors.",
+      "instrument": "SAMPLE:MEYRA",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "eventAt": "2026-12-15T07:00:00Z"
+    },
+    {
+      "uid": "sample-17-10",
+      "at": "2026-12-02T10:00:00Z",
+      "kind": "Meeting",
+      "title": "Arvex Materials shareholder meeting",
+      "detail": "Ordinary business and appointment of directors.",
+      "instrument": "SAMPLE:ARVEX",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "eventAt": "2026-12-16T07:00:00Z"
+    }
+  ]
+}

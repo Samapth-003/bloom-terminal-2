@@ -1,0 +1,18 @@
+{
+  "api": 2,
+  "id": "04",
+  "name": "Bloom Technical Analysis",
+  "title": "Technical analysis",
+  "description": "Charts and indicators for Indian shares and indices from daily prices, with splits and bonus issues adjusted.",
+  "repository": "bloom-technical-analysis",
+  "version": "2.0.0",
+  "phase": 2,
+  "kind": "analysis",
+  "page": "index.html",
+  "inputs": [
+    {
+      "name": "quotes",
+      "from": "01"
+    }
+  ]
+}

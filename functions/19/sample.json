@@ -1,0 +1,10 @@
+[
+{"uid":"m1","instrument":"SAMPLE:TRIVA","at":"2026-12-30T11:30:00+05:30","source":{"name":"Sample team"},"quality":"sample","author":"Dev","text":"Has the latest TRIVA disclosure been checked against last quarter?"},
+{"uid":"m2","instrument":"SAMPLE:TRIVA","at":"2026-12-30T14:30:00+05:30","source":{"name":"Sample team"},"quality":"sample","author":"Anika","text":"I checked the publication dates. The quarterly figures are ready to review.","replyTo":"m1"},
+{"uid":"m3","instrument":"SAMPLE:TRIVA","at":"2026-12-30T14:42:00+05:30","source":{"name":"Sample team"},"quality":"sample","author":"Dev","text":"Thank you. I will compare the segment table this evening.","replyTo":"m1"},
+{"uid":"m4","instrument":"SAMPLE:TRIVA","at":"2026-12-31T10:05:00+05:30","source":{"name":"Sample team"},"quality":"sample","author":"Farah","text":"The results date is now on the calendar: 14 January, 4 PM."},
+{"uid":"m5","instrument":"SAMPLE:NAVRA","at":"2026-12-30T11:35:00+05:30","source":{"name":"Sample team"},"quality":"sample","author":"Dev","text":"Which site began trial operations, the first or the second?"},
+{"uid":"m6","instrument":"SAMPLE:NAVRA","at":"2026-12-30T12:10:00+05:30","source":{"name":"Sample team"},"quality":"sample","author":"Kabir","text":"The first one. The second is planned for March.","replyTo":"m5"},
+{"uid":"m7","instrument":"SAMPLE:VEDIN","at":"2026-12-29T16:20:00+05:30","source":{"name":"Sample team"},"quality":"sample","author":"Anika","text":"शाखाओं की सूची मिल गई है। कल तक सारांश भेज दूँगी।"},
+{"uid":"m8","instrument":"SAMPLE:ARVEX","at":"2026-12-28T13:40:00+05:30","source":{"name":"Sample team"},"quality":"sample","author":"Kabir","text":"The copper contract covers about a third of yearly needs. The notice is in the event list."}
+]

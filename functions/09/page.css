@@ -1,0 +1,13 @@
+.fn-09 .plain-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.fn-09 .tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+.fn-09 button.tile { display: grid; gap: 2px; justify-content: stretch; justify-items: start; text-align: left; padding: 14px 16px; border-color: var(--line); border-radius: var(--radius); font-weight: 400; align-content: start; }
+.fn-09 .tile b { font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.fn-09 .tile .name { font-weight: 600; }
+.fn-09 summary { cursor: pointer; min-height: var(--tap); display: inline-flex; align-items: center; color: var(--primary); font-weight: 560; }
+.fn-09 td .badge { white-space: normal; }
+.fn-09 .cols.two, .fn-09 .cols.side { align-items: start; }
+.fn-09 .stack > div:empty { margin-top: -16px; }
+@media (max-width: 480px) {
+.fn-09 .facts { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 14px 16px; }
+.fn-09 .facts dd { font-size: 1rem; }
+}

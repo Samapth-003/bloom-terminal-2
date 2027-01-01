@@ -1,0 +1,26 @@
+.fn-10 .plain-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.fn-10 .tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+.fn-10 button.tile { display: grid; gap: 2px; justify-content: stretch; justify-items: start; text-align: left; padding: 14px 16px; border-color: var(--line); border-radius: var(--radius); font-weight: 400; align-content: start; }
+.fn-10 .tile b { font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.fn-10 .tile .name { font-weight: 600; }
+.fn-10 summary { cursor: pointer; min-height: var(--tap); display: inline-flex; align-items: center; color: var(--primary); font-weight: 560; }
+.fn-10 td .badge { white-space: normal; }
+.fn-10 .cols.two, .fn-10 .cols.side { align-items: start; }
+.fn-10 .stack > div:empty { margin-top: -16px; }
+@media (max-width: 480px) {
+.fn-10 .facts { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 14px 16px; }
+.fn-10 .facts dd { font-size: 1rem; }
+}
+.fn-10 .split { display: flex; gap: 2px; height: 20px; }
+.fn-10 .split span { flex-basis: 0; min-width: 2px; }
+.fn-10 .split span:first-child { border-radius: 6px 0 0 6px; }
+.fn-10 .split span:last-child { border-radius: 0 6px 6px 0; }
+.fn-10 .owners li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 92px; gap: 10px; align-items: baseline; }
+.fn-10 .owners i { width: 12px; height: 12px; border-radius: 3px; align-self: center; }
+@media (forced-colors: active) {
+.fn-10 .split span, .fn-10 .owners i { forced-color-adjust: none; }
+}
+@media (max-width: 420px) {
+.fn-10 .owners li { grid-template-columns: 12px minmax(0, 1fr) auto; }
+.fn-10 .owners li .right { grid-column: 2 / -1; }
+}

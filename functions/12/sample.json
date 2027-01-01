@@ -1,0 +1,11 @@
+{"quality":"sample","note":"Everything here is invented","settlement":"2027-01-04","bonds":[{"instrument":"SAMPLE:T091","name":"Sample 91-day bill","type":"tbill","coupon":0,"maturity":"2027-04-05","price":98.52},
+{"instrument":"SAMPLE:T364","name":"Sample 364-day bill","type":"tbill","coupon":0,"maturity":"2028-01-03","price":93.95,"face":300000},
+{"instrument":"SAMPLE:GS2029","name":"Sample 6.60% government 2029","type":"gsec","coupon":6.6,"maturity":"2029-07-14","price":99.15},
+{"instrument":"SAMPLE:GS2031","name":"Sample 6.75% government 2031","type":"gsec","coupon":6.75,"maturity":"2031-11-20","price":98.6,"face":500000},
+{"instrument":"SAMPLE:GS2036","name":"Sample 7.05% government 2036","type":"gsec","coupon":7.05,"maturity":"2036-08-11","price":98.55,"face":500000},
+{"instrument":"SAMPLE:GS2046","name":"Sample 7.30% government 2046","type":"gsec","coupon":7.3,"maturity":"2046-06-19","price":97.2},
+{"instrument":"SAMPLE:GS2056","name":"Sample 7.40% government 2056","type":"gsec","coupon":7.4,"maturity":"2056-04-22","price":97.1},
+{"instrument":"SAMPLE:SDL2035","name":"Sample 7.62% state 2035","type":"sdl","coupon":7.62,"maturity":"2035-09-03","price":99.4,"face":200000},
+{"instrument":"SAMPLE:CORP2029","name":"Sample 8.20% company 2029","type":"corporate","coupon":8.2,"maturity":"2029-12-15","price":100.35,"face":300000,"rating":"AAA"},
+{"instrument":"SAMPLE:CORP2030","name":"Sample 9.75% company 2030","type":"corporate","coupon":9.75,"maturity":"2030-03-28","price":99.8,"rating":"A+"},
+{"instrument":"SAMPLE:TF2031","name":"Sample 7.35% tax-free 2031","type":"taxfree","coupon":7.35,"maturity":"2031-03-22","price":106.9,"face":200000,"rating":"AAA"}],"economics":[]}

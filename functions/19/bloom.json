@@ -1,0 +1,13 @@
+{
+  "api": 2,
+  "id": "19",
+  "name": "Bloom Financial Communication",
+  "title": "Team rooms",
+  "description": "One discussion room for each company, with replies and search. Saved messages cannot be changed.",
+  "repository": "bloom-financial-communication",
+  "version": "2.0.0",
+  "phase": 1,
+  "kind": "data",
+  "page": "index.html",
+  "immutable": true
+}

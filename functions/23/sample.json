@@ -1,0 +1,875 @@
+{
+  "sample": true,
+  "note": "Sample data. Companies, news and figures are made up.",
+  "query": "chip design",
+  "instruments": [
+    {
+      "key": "SAMPLE:TRIVA",
+      "name": "Triva Systems",
+      "kind": "equity",
+      "sector": "Technology"
+    },
+    {
+      "key": "SAMPLE:NAVRA",
+      "name": "Navra Power",
+      "kind": "equity",
+      "sector": "Energy"
+    },
+    {
+      "key": "SAMPLE:VEDIN",
+      "name": "Vedin Finance",
+      "kind": "equity",
+      "sector": "Finance"
+    },
+    {
+      "key": "SAMPLE:KOSHI",
+      "name": "Koshi Mobility",
+      "kind": "equity",
+      "sector": "Automotive"
+    },
+    {
+      "key": "SAMPLE:ARVEX",
+      "name": "Arvex Materials",
+      "kind": "equity",
+      "sector": "Materials"
+    },
+    {
+      "key": "SAMPLE:MEYRA",
+      "name": "Meyra Networks",
+      "kind": "equity",
+      "sector": "Telecom"
+    },
+    {
+      "key": "SAMPLE:MARKET",
+      "name": "Sample Market Index",
+      "kind": "index"
+    }
+  ],
+  "news": [
+    {
+      "uid": "sample-02-1",
+      "instrument": "SAMPLE:TRIVA",
+      "at": "2026-12-30T09:42:00Z",
+      "source": {
+        "name": "Sample Newswire"
+      },
+      "quality": "sample",
+      "title": "Triva opens a second chip design centre in Hyderabad",
+      "category": "Technology",
+      "body": "The new engineering team will work on monitoring systems for energy and transport customers."
+    },
+    {
+      "uid": "sample-02-2",
+      "instrument": "SAMPLE:NAVRA",
+      "at": "2026-12-30T09:08:00Z",
+      "source": {
+        "name": "Sample Newswire"
+      },
+      "quality": "sample",
+      "title": "Navra completes the first stage of its solar expansion",
+      "category": "Energy",
+      "body": "Trial operations have begun at the first of two planned sites in Gujarat."
+    },
+    {
+      "uid": "sample-02-3",
+      "instrument": "SAMPLE:VEDIN",
+      "at": "2026-12-30T08:34:00Z",
+      "source": {
+        "name": "Sample Newswire"
+      },
+      "quality": "sample",
+      "title": "Vedin expands its digital services for small businesses",
+      "category": "Finance",
+      "body": "The new portal brings invoices and payment records into one view."
+    },
+    {
+      "uid": "sample-02-4",
+      "instrument": "SAMPLE:KOSHI",
+      "at": "2026-12-30T08:00:00Z",
+      "source": {
+        "name": "Sample Newswire"
+      },
+      "quality": "sample",
+      "title": "Koshi begins testing modular battery packs",
+      "category": "Automotive",
+      "body": "The pilot programme covers city buses and short-distance freight vehicles."
+    },
+    {
+      "uid": "sample-02-5",
+      "instrument": "SAMPLE:ARVEX",
+      "at": "2026-12-30T07:26:00Z",
+      "source": {
+        "name": "Sample Newswire"
+      },
+      "quality": "sample",
+      "title": "Arvex updates its recycling capacity estimates",
+      "category": "Materials",
+      "body": "A review of processing lines shows more room for recovered material."
+    },
+    {
+      "uid": "sample-02-6",
+      "instrument": "SAMPLE:MEYRA",
+      "at": "2026-12-30T06:52:00Z",
+      "source": {
+        "name": "Sample Newswire"
+      },
+      "quality": "sample",
+      "title": "Meyra adds network capacity in coastal districts",
+      "category": "Telecom",
+      "body": "The operator has connected the first group of additional towers."
+    },
+    {
+      "uid": "sample-02-7",
+      "instrument": "SAMPLE:TRIVA",
+      "at": "2026-12-30T06:18:00Z",
+      "source": {
+        "name": "Sample Newswire"
+      },
+      "quality": "sample",
+      "title": "Triva and Meyra extend network monitoring pilot",
+      "category": "Technology",
+      "body": "The trial adds remote diagnostics across a second group of sites."
+    },
+    {
+      "uid": "sample-02-8",
+      "instrument": "SAMPLE:NAVRA",
+      "at": "2026-12-30T05:44:00Z",
+      "source": {
+        "name": "Sample Newswire"
+      },
+      "quality": "sample",
+      "title": "Navra starts work on an energy storage pilot",
+      "category": "Energy",
+      "body": "Researchers will compare grid demand at different times of day."
+    },
+    {
+      "uid": "sample-02-hi-1",
+      "instrument": "SAMPLE:NAVRA",
+      "at": "2026-12-29T06:30:00Z",
+      "source": {
+        "name": "नमूना समाचार"
+      },
+      "quality": "sample",
+      "title": "नवरा पावर का सौर विस्तार गुजरात में आगे बढ़ा",
+      "category": "Energy",
+      "language": "hi",
+      "body": "कंपनी ने पहले सौर संयंत्र में परीक्षण शुरू किया है। दूसरा संयंत्र अगले साल तैयार होने की उम्मीद है।"
+    }
+  ],
+  "research": [
+    {
+      "uid": "sample-11-1",
+      "instrument": "SAMPLE:TRIVA",
+      "at": "2026-12-28T10:00:00Z",
+      "source": {
+        "name": "Demo Research Desk"
+      },
+      "quality": "sample",
+      "author": "Riya Das",
+      "title": "Engineering capacity and product mix",
+      "abstract": "The new engineering team will work on monitoring systems for energy and transport customers. This fictional briefing compares operating metrics, reported timelines and data gaps.",
+      "tags": [
+        "Technology",
+        "Capacity"
+      ]
+    },
+    {
+      "uid": "sample-11-2",
+      "instrument": "SAMPLE:NAVRA",
+      "at": "2026-12-27T10:00:00Z",
+      "source": {
+        "name": "Demo Research Desk"
+      },
+      "quality": "sample",
+      "author": "Vikram Rao",
+      "title": "Generation capacity by site",
+      "abstract": "Trial operations have begun at the first of two planned sites in Gujarat. This fictional briefing compares operating metrics, reported timelines and data gaps.",
+      "tags": [
+        "Energy",
+        "Operations"
+      ]
+    },
+    {
+      "uid": "sample-11-3",
+      "instrument": "SAMPLE:VEDIN",
+      "at": "2026-12-26T10:00:00Z",
+      "source": {
+        "name": "Demo Research Desk"
+      },
+      "quality": "sample",
+      "author": "Anu Sen",
+      "title": "Digital services and operating costs",
+      "abstract": "The new portal brings invoices and payment records into one view. This fictional briefing compares operating metrics, reported timelines and data gaps.",
+      "tags": [
+        "Finance",
+        "Capacity"
+      ]
+    },
+    {
+      "uid": "sample-11-4",
+      "instrument": "SAMPLE:KOSHI",
+      "at": "2026-12-25T10:00:00Z",
+      "source": {
+        "name": "Demo Research Desk"
+      },
+      "quality": "sample",
+      "author": "Riya Das",
+      "title": "Battery platforms and fleet utilisation",
+      "abstract": "The pilot programme covers city buses and short-distance freight vehicles. This fictional briefing compares operating metrics, reported timelines and data gaps.",
+      "tags": [
+        "Automotive",
+        "Operations"
+      ]
+    },
+    {
+      "uid": "sample-11-5",
+      "instrument": "SAMPLE:ARVEX",
+      "at": "2026-12-24T10:00:00Z",
+      "source": {
+        "name": "Demo Research Desk"
+      },
+      "quality": "sample",
+      "author": "Vikram Rao",
+      "title": "Recovery rates in materials processing",
+      "abstract": "A review of processing lines shows more room for recovered material. This fictional briefing compares operating metrics, reported timelines and data gaps.",
+      "tags": [
+        "Materials",
+        "Capacity"
+      ]
+    },
+    {
+      "uid": "sample-11-6",
+      "instrument": "SAMPLE:MEYRA",
+      "at": "2026-12-23T10:00:00Z",
+      "source": {
+        "name": "Demo Research Desk"
+      },
+      "quality": "sample",
+      "author": "Anu Sen",
+      "title": "Capacity by telecom region",
+      "abstract": "The operator has connected the first group of additional towers. This fictional briefing compares operating metrics, reported timelines and data gaps.",
+      "tags": [
+        "Telecom",
+        "Operations"
+      ]
+    },
+    {
+      "uid": "sample-11-7",
+      "instrument": "SAMPLE:TRIVA",
+      "at": "2026-12-22T10:00:00Z",
+      "source": {
+        "name": "Demo Research Desk"
+      },
+      "quality": "sample",
+      "author": "Riya Das",
+      "title": "Network diagnostics case study",
+      "abstract": "The trial adds remote diagnostics across a second group of sites. This fictional briefing compares operating metrics, reported timelines and data gaps.",
+      "tags": [
+        "Technology",
+        "Capacity"
+      ]
+    },
+    {
+      "uid": "sample-11-8",
+      "instrument": "SAMPLE:NAVRA",
+      "at": "2026-12-21T10:00:00Z",
+      "source": {
+        "name": "Demo Research Desk"
+      },
+      "quality": "sample",
+      "author": "Vikram Rao",
+      "title": "Storage pilot methodology",
+      "abstract": "Researchers will compare grid demand at different times of day. This fictional briefing compares operating metrics, reported timelines and data gaps.",
+      "tags": [
+        "Energy",
+        "Operations"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "uid": "sample-17-9",
+      "instrument": "SAMPLE:ARVEX",
+      "at": "2026-12-28T10:00:00Z",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "kind": "Results",
+      "title": "Arvex Materials quarterly results",
+      "detail": "The company will review its quarterly financial statements and hold an open webcast.",
+      "eventAt": "2027-01-19T06:00:00Z"
+    },
+    {
+      "uid": "sample-17-7",
+      "instrument": "SAMPLE:KOSHI",
+      "at": "2026-12-28T10:00:00Z",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "kind": "Results",
+      "title": "Koshi Mobility quarterly results",
+      "detail": "The company will review its quarterly financial statements and hold an open webcast.",
+      "eventAt": "2027-01-15T06:00:00Z"
+    },
+    {
+      "uid": "sample-17-5",
+      "instrument": "SAMPLE:VEDIN",
+      "at": "2026-12-28T10:00:00Z",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "kind": "Results",
+      "title": "Vedin Finance quarterly results",
+      "detail": "The company will review its quarterly financial statements and hold an open webcast.",
+      "eventAt": "2027-01-11T06:00:00Z"
+    },
+    {
+      "uid": "sample-17-3",
+      "instrument": "SAMPLE:NAVRA",
+      "at": "2026-12-28T10:00:00Z",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "kind": "Results",
+      "title": "Navra Power quarterly results",
+      "detail": "The company will review its quarterly financial statements and hold an open webcast.",
+      "eventAt": "2027-01-07T06:00:00Z"
+    },
+    {
+      "uid": "sample-17-11",
+      "instrument": "SAMPLE:MEYRA",
+      "at": "2026-12-28T10:00:00Z",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "kind": "Results",
+      "title": "Meyra Networks quarterly results",
+      "detail": "The company will review its quarterly financial statements and hold an open webcast.",
+      "eventAt": "2027-01-23T06:00:00Z"
+    },
+    {
+      "uid": "sample-17-1",
+      "instrument": "SAMPLE:TRIVA",
+      "at": "2026-12-28T10:00:00Z",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "kind": "Results",
+      "title": "Triva Systems quarterly results",
+      "detail": "The company will review its quarterly financial statements and hold an open webcast.",
+      "eventAt": "2027-01-03T06:00:00Z"
+    },
+    {
+      "uid": "sample-17-8",
+      "instrument": "SAMPLE:KOSHI",
+      "at": "2026-12-02T10:00:00Z",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "kind": "Meeting",
+      "title": "Koshi Mobility shareholder meeting",
+      "detail": "Ordinary business and appointment of directors.",
+      "eventAt": "2026-12-17T07:00:00Z"
+    },
+    {
+      "uid": "sample-17-6",
+      "instrument": "SAMPLE:VEDIN",
+      "at": "2026-12-02T10:00:00Z",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "kind": "Meeting",
+      "title": "Vedin Finance shareholder meeting",
+      "detail": "Ordinary business and appointment of directors.",
+      "eventAt": "2026-12-18T07:00:00Z"
+    },
+    {
+      "uid": "sample-17-4",
+      "instrument": "SAMPLE:NAVRA",
+      "at": "2026-12-02T10:00:00Z",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "kind": "Meeting",
+      "title": "Navra Power shareholder meeting",
+      "detail": "Ordinary business and appointment of directors.",
+      "eventAt": "2026-12-19T07:00:00Z"
+    },
+    {
+      "uid": "sample-17-2",
+      "instrument": "SAMPLE:TRIVA",
+      "at": "2026-12-02T10:00:00Z",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "kind": "Meeting",
+      "title": "Triva Systems shareholder meeting",
+      "detail": "Ordinary business and appointment of directors.",
+      "eventAt": "2026-12-20T07:00:00Z"
+    },
+    {
+      "uid": "sample-17-12",
+      "instrument": "SAMPLE:MEYRA",
+      "at": "2026-12-02T10:00:00Z",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "kind": "Meeting",
+      "title": "Meyra Networks shareholder meeting",
+      "detail": "Ordinary business and appointment of directors.",
+      "eventAt": "2026-12-15T07:00:00Z"
+    },
+    {
+      "uid": "sample-17-10",
+      "instrument": "SAMPLE:ARVEX",
+      "at": "2026-12-02T10:00:00Z",
+      "source": {
+        "name": "Sample company notice"
+      },
+      "quality": "sample",
+      "kind": "Meeting",
+      "title": "Arvex Materials shareholder meeting",
+      "detail": "Ordinary business and appointment of directors.",
+      "eventAt": "2026-12-16T07:00:00Z"
+    }
+  ],
+  "statements": [
+    {
+      "uid": "sample-03-8",
+      "instrument": "SAMPLE:NAVRA",
+      "at": "2026-10-30T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2027-Q2",
+      "basis": "consolidated",
+      "revenue": 45888100000,
+      "profit": 7342100000,
+      "debt": 11600000000,
+      "equity": 36000000000
+    },
+    {
+      "uid": "sample-03-4",
+      "instrument": "SAMPLE:TRIVA",
+      "at": "2026-10-30T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2027-Q2",
+      "basis": "consolidated",
+      "revenue": 39095900000,
+      "profit": 6255300000,
+      "debt": 10300000000,
+      "equity": 33800000000
+    },
+    {
+      "uid": "sample-03-24",
+      "instrument": "SAMPLE:MEYRA",
+      "at": "2026-10-30T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2027-Q2",
+      "basis": "consolidated",
+      "revenue": 71270200000,
+      "profit": 11403200000,
+      "debt": 16800000000,
+      "equity": 44800000000
+    },
+    {
+      "uid": "sample-03-20",
+      "instrument": "SAMPLE:ARVEX",
+      "at": "2026-10-30T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2027-Q2",
+      "basis": "consolidated",
+      "revenue": 64646600000,
+      "profit": 10343500000,
+      "debt": 15500000000,
+      "equity": 42600000000
+    },
+    {
+      "uid": "sample-03-16",
+      "instrument": "SAMPLE:KOSHI",
+      "at": "2026-10-30T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2027-Q2",
+      "basis": "consolidated",
+      "revenue": 58599400000,
+      "profit": 9375900000,
+      "debt": 14200000000,
+      "equity": 40400000000
+    },
+    {
+      "uid": "sample-03-12",
+      "instrument": "SAMPLE:VEDIN",
+      "at": "2026-10-30T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2027-Q2",
+      "basis": "consolidated",
+      "revenue": 52305900000,
+      "profit": 8368900000,
+      "debt": 12900000000,
+      "equity": 38200000000
+    },
+    {
+      "uid": "sample-03-7",
+      "instrument": "SAMPLE:NAVRA",
+      "at": "2026-07-31T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2027-Q1",
+      "basis": "consolidated",
+      "revenue": 43071400000,
+      "profit": 6460700000
+    },
+    {
+      "uid": "sample-03-3",
+      "instrument": "SAMPLE:TRIVA",
+      "at": "2026-07-31T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2027-Q1",
+      "basis": "consolidated",
+      "revenue": 37462500000,
+      "profit": 5619400000
+    },
+    {
+      "uid": "sample-03-23",
+      "instrument": "SAMPLE:MEYRA",
+      "at": "2026-07-31T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2027-Q1",
+      "basis": "consolidated",
+      "revenue": 66531300000,
+      "profit": 9979700000
+    },
+    {
+      "uid": "sample-03-19",
+      "instrument": "SAMPLE:ARVEX",
+      "at": "2026-07-31T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2027-Q1",
+      "basis": "consolidated",
+      "revenue": 60921300000,
+      "profit": 9138200000
+    },
+    {
+      "uid": "sample-03-15",
+      "instrument": "SAMPLE:KOSHI",
+      "at": "2026-07-31T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2027-Q1",
+      "basis": "consolidated",
+      "revenue": 54469300000,
+      "profit": 8170400000
+    },
+    {
+      "uid": "sample-03-11",
+      "instrument": "SAMPLE:VEDIN",
+      "at": "2026-07-31T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2027-Q1",
+      "basis": "consolidated",
+      "revenue": 49892700000,
+      "profit": 7483900000
+    },
+    {
+      "uid": "sample-03-6",
+      "instrument": "SAMPLE:NAVRA",
+      "at": "2026-05-01T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2026-Q4",
+      "basis": "consolidated",
+      "revenue": 39940700000,
+      "profit": 5591700000,
+      "debt": 11400000000,
+      "equity": 34800000000
+    },
+    {
+      "uid": "sample-03-22",
+      "instrument": "SAMPLE:MEYRA",
+      "at": "2026-05-01T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2026-Q4",
+      "basis": "consolidated",
+      "revenue": 62634200000,
+      "profit": 8768800000,
+      "debt": 16600000000,
+      "equity": 43600000000
+    },
+    {
+      "uid": "sample-03-2",
+      "instrument": "SAMPLE:TRIVA",
+      "at": "2026-05-01T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2026-Q4",
+      "basis": "consolidated",
+      "revenue": 34943600000,
+      "profit": 4892100000,
+      "debt": 10100000000,
+      "equity": 32600000000
+    },
+    {
+      "uid": "sample-03-18",
+      "instrument": "SAMPLE:ARVEX",
+      "at": "2026-05-01T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2026-Q4",
+      "basis": "consolidated",
+      "revenue": 57317800000,
+      "profit": 8024500000,
+      "debt": 15300000000,
+      "equity": 41400000000
+    },
+    {
+      "uid": "sample-03-14",
+      "instrument": "SAMPLE:KOSHI",
+      "at": "2026-05-01T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2026-Q4",
+      "basis": "consolidated",
+      "revenue": 51939700000,
+      "profit": 7271600000,
+      "debt": 14000000000,
+      "equity": 39200000000
+    },
+    {
+      "uid": "sample-03-10",
+      "instrument": "SAMPLE:VEDIN",
+      "at": "2026-05-01T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2026-Q4",
+      "basis": "consolidated",
+      "revenue": 46069500000,
+      "profit": 6449700000,
+      "debt": 12700000000,
+      "equity": 37000000000
+    },
+    {
+      "uid": "sample-03-9",
+      "instrument": "SAMPLE:VEDIN",
+      "at": "2026-01-30T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2026-Q3",
+      "basis": "consolidated",
+      "revenue": 42286100000,
+      "profit": 5497200000
+    },
+    {
+      "uid": "sample-03-5",
+      "instrument": "SAMPLE:NAVRA",
+      "at": "2026-01-30T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2026-Q3",
+      "basis": "consolidated",
+      "revenue": 37730900000,
+      "profit": 4905000000
+    },
+    {
+      "uid": "sample-03-21",
+      "instrument": "SAMPLE:MEYRA",
+      "at": "2026-01-30T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2026-Q3",
+      "basis": "consolidated",
+      "revenue": 56930600000,
+      "profit": 7401000000
+    },
+    {
+      "uid": "sample-03-17",
+      "instrument": "SAMPLE:ARVEX",
+      "at": "2026-01-30T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2026-Q3",
+      "basis": "consolidated",
+      "revenue": 52294400000,
+      "profit": 6798300000
+    },
+    {
+      "uid": "sample-03-13",
+      "instrument": "SAMPLE:KOSHI",
+      "at": "2026-01-30T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2026-Q3",
+      "basis": "consolidated",
+      "revenue": 47030700000,
+      "profit": 6114000000
+    },
+    {
+      "uid": "sample-03-1",
+      "instrument": "SAMPLE:TRIVA",
+      "at": "2026-01-30T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2026-Q3",
+      "basis": "consolidated",
+      "revenue": 31560700000,
+      "profit": 4102900000
+    },
+    {
+      "uid": "sample-03-8-prev",
+      "instrument": "SAMPLE:NAVRA",
+      "at": "2025-10-30T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2026-Q2",
+      "basis": "consolidated",
+      "revenue": 36710500000.0,
+      "profit": 5653400000.0,
+      "debt": 11600000000,
+      "equity": 36000000000
+    },
+    {
+      "uid": "sample-03-4-prev",
+      "instrument": "SAMPLE:TRIVA",
+      "at": "2025-10-30T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2026-Q2",
+      "basis": "consolidated",
+      "revenue": 34404400000.0,
+      "profit": 5317000000.0,
+      "debt": 10300000000,
+      "equity": 33800000000
+    },
+    {
+      "uid": "sample-03-24-prev",
+      "instrument": "SAMPLE:MEYRA",
+      "at": "2025-10-30T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2026-Q2",
+      "basis": "consolidated",
+      "revenue": 57016200000.0,
+      "profit": 8780500000.0,
+      "debt": 16800000000,
+      "equity": 44800000000
+    },
+    {
+      "uid": "sample-03-20-prev",
+      "instrument": "SAMPLE:ARVEX",
+      "at": "2025-10-30T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2026-Q2",
+      "basis": "consolidated",
+      "revenue": 56889000000.0,
+      "profit": 8792000000.0,
+      "debt": 15500000000,
+      "equity": 42600000000
+    },
+    {
+      "uid": "sample-03-16-prev",
+      "instrument": "SAMPLE:KOSHI",
+      "at": "2025-10-30T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2026-Q2",
+      "basis": "consolidated",
+      "revenue": 46879500000.0,
+      "profit": 7219400000.0,
+      "debt": 14200000000,
+      "equity": 40400000000
+    },
+    {
+      "uid": "sample-03-12-prev",
+      "instrument": "SAMPLE:VEDIN",
+      "at": "2025-10-30T10:00:00Z",
+      "source": {
+        "name": "Example quarterly statement"
+      },
+      "quality": "sample",
+      "period": "FY2026-Q2",
+      "basis": "consolidated",
+      "revenue": 46029200000.0,
+      "profit": 7113600000.0,
+      "debt": 12900000000,
+      "equity": 38200000000
+    }
+  ]
+}

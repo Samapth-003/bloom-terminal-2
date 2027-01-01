@@ -1,0 +1,12 @@
+{
+  "api": 2,
+  "id": "11",
+  "name": "Bloom Analyst Research",
+  "title": "Research notes",
+  "description": "A searchable library of research notes you wrote or may keep, by company, author and topic.",
+  "repository": "bloom-analyst-research",
+  "version": "2.0.0",
+  "phase": 1,
+  "kind": "data",
+  "page": "index.html"
+}

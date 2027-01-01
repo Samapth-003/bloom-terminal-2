@@ -1,0 +1,14 @@
+[
+{"uid":"link-1","instrument":"SAMPLE:ARVEX","at":"2026-12-08T15:30:00+05:30","source":{"name":"Invented supplier statement"},"quality":"sample","customer":"SAMPLE:NAVRA","product":"Solar mounting frames","share":70},
+{"uid":"link-2","instrument":"SAMPLE:NAVRA","at":"2026-12-09T15:30:00+05:30","source":{"name":"Invented supplier statement"},"quality":"sample","customer":"SAMPLE:TRIVA","product":"Power","share":55},
+{"uid":"link-3","instrument":"SAMPLE:TRIVA","at":"2026-12-10T15:30:00+05:30","source":{"name":"Invented supplier statement"},"quality":"sample","customer":"SAMPLE:MEYRA","product":"Network diagnostics"},
+{"uid":"link-4","instrument":"SAMPLE:TRIVA","at":"2026-12-11T15:30:00+05:30","source":{"name":"Invented supplier statement"},"quality":"sample","customer":"SAMPLE:KOSHI","product":"Battery controllers","share":100},
+{"uid":"link-5","instrument":"SAMPLE:ARVEX","at":"2026-12-12T15:30:00+05:30","source":{"name":"Invented supplier statement"},"quality":"sample","customer":"SAMPLE:KOSHI","product":"Steel castings","share":45},
+{"uid":"link-6","instrument":"SAMPLE:NAVRA","at":"2026-12-13T15:30:00+05:30","source":{"name":"Invented supplier statement"},"quality":"sample","customer":"SAMPLE:ARVEX","product":"Power","share":80},
+{"uid":"link-7","instrument":"SAMPLE:MEYRA","at":"2026-12-14T15:30:00+05:30","source":{"name":"Invented supplier statement"},"quality":"sample","customer":"SAMPLE:VEDIN","product":"Branch connectivity","share":60},
+{"uid":"link-8","instrument":"SAMPLE:TRIVA","at":"2026-12-15T15:30:00+05:30","source":{"name":"Invented supplier statement"},"quality":"sample","customer":"SAMPLE:VEDIN","product":"Fraud monitoring","share":35},
+{"uid":"link-9","instrument":"SAMPLE:VEDIN","at":"2026-12-16T15:30:00+05:30","source":{"name":"Invented supplier statement"},"quality":"sample","customer":"SAMPLE:KOSHI","product":"Dealer finance","share":50},
+{"uid":"link-10","instrument":"SAMPLE:NAVRA","at":"2026-12-17T15:30:00+05:30","source":{"name":"Invented supplier statement"},"quality":"sample","customer":"SAMPLE:MEYRA","product":"Power","share":40},
+{"uid":"link-11","instrument":"SAMPLE:ARVEX","at":"2026-12-18T15:30:00+05:30","source":{"name":"Invented supplier statement"},"quality":"sample","customer":"SAMPLE:TRIVA","product":"Copper laminate","share":30},
+{"uid":"link-12","instrument":"SAMPLE:KOSHI","at":"2026-12-19T15:30:00+05:30","source":{"name":"Invented supplier statement"},"quality":"sample","customer":"SAMPLE:MEYRA","product":"Service vehicles","share":25}
+]

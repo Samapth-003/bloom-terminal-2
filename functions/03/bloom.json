@@ -1,0 +1,12 @@
+{
+  "api": 2,
+  "id": "03",
+  "name": "Bloom Fundamental Analysis",
+  "title": "Fundamentals",
+  "description": "Quarterly results of Indian companies: growth, margins, debt and returns, by financial year.",
+  "repository": "bloom-fundamental-analysis",
+  "version": "2.0.0",
+  "phase": 1,
+  "kind": "data",
+  "page": "index.html"
+}

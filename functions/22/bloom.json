@@ -1,0 +1,46 @@
+{
+  "api": 2,
+  "id": "22",
+  "name": "Bloom Excel and API",
+  "title": "Excel and API",
+  "description": "Opens Excel, CSV and JSON files and turns any Bloom data into a clean workbook with real dates and lakh and crore formatting.",
+  "repository": "bloom-excel-api-integration",
+  "version": "2.0.0",
+  "phase": 3,
+  "kind": "analysis",
+  "page": "index.html",
+  "inputs": [
+    {
+      "name": "quotes",
+      "from": "01"
+    },
+    {
+      "name": "news",
+      "from": "02"
+    },
+    {
+      "name": "statements",
+      "from": "03"
+    },
+    {
+      "name": "economy",
+      "from": "09"
+    },
+    {
+      "name": "ownership",
+      "from": "10"
+    },
+    {
+      "name": "research",
+      "from": "11"
+    },
+    {
+      "name": "supplyChain",
+      "from": "16"
+    },
+    {
+      "name": "events",
+      "from": "17"
+    }
+  ]
+}

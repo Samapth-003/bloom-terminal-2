@@ -1,0 +1,21 @@
+.fn-16 .plain-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.fn-16 .tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+.fn-16 button.tile { display: grid; gap: 2px; justify-content: stretch; justify-items: start; text-align: left; padding: 14px 16px; border-color: var(--line); border-radius: var(--radius); font-weight: 400; align-content: start; }
+.fn-16 .tile b { font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.fn-16 .tile .name { font-weight: 600; }
+.fn-16 summary { cursor: pointer; min-height: var(--tap); display: inline-flex; align-items: center; color: var(--primary); font-weight: 560; }
+.fn-16 td .badge { white-space: normal; }
+.fn-16 .cols.two, .fn-16 .cols.side { align-items: start; }
+.fn-16 .stack > div:empty { margin-top: -16px; }
+@media (max-width: 480px) {
+.fn-16 .facts { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 14px 16px; }
+.fn-16 .facts dd { font-size: 1rem; }
+}
+.fn-16 .chain { display: grid; gap: 20px; }
+.fn-16 .tier { gap: 8px; }
+.fn-16 .tier h3 { font-size: .875rem; color: var(--muted); }
+.fn-16 .node { display: grid; justify-content: stretch; justify-items: start; gap: 2px; width: 100%; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 8px; text-align: left; font-weight: 400; overflow-wrap: anywhere; }
+.fn-16 .focus .node { border: 2px solid var(--primary); background: var(--primary-soft); }
+@media (min-width: 760px) {
+.fn-16 .chain { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

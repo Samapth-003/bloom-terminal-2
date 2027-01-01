@@ -1,0 +1,24 @@
+.fn-19 .plain-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.fn-19 .tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+.fn-19 button.tile { display: grid; gap: 2px; justify-content: stretch; justify-items: start; text-align: left; padding: 14px 16px; border-color: var(--line); border-radius: var(--radius); font-weight: 400; align-content: start; }
+.fn-19 .tile b { font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.fn-19 .tile .name { font-weight: 600; }
+.fn-19 summary { cursor: pointer; min-height: var(--tap); display: inline-flex; align-items: center; color: var(--primary); font-weight: 560; }
+.fn-19 td .badge { white-space: normal; }
+.fn-19 .cols.two, .fn-19 .cols.side { align-items: start; }
+.fn-19 .stack > div:empty { margin-top: -16px; }
+@media (max-width: 480px) {
+.fn-19 .facts { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 14px 16px; }
+.fn-19 .facts dd { font-size: 1rem; }
+}
+.fn-19 .pad { padding: 16px var(--pad); border-top: 1px solid var(--line); }
+.fn-19 .room { display: flex; justify-content: space-between; width: 100%; border-radius: 0; padding-inline: var(--pad); }
+.fn-19 .room[aria-pressed="true"] { box-shadow: inset 3px 0 var(--primary); border-color: transparent; }
+.fn-19 .thread { padding: 12px 0; border-top: 1px solid var(--line); }
+.fn-19 .message { padding: 6px 0; }
+.fn-19 .message.reply { margin-left: 14px; padding-left: 14px; border-left: 2px solid var(--line); }
+.fn-19 .message .text { white-space: pre-wrap; max-width: 70ch; overflow-wrap: anywhere; }
+.fn-19 .message button { padding: 4px 10px; margin-left: -10px; font-size: .875rem; color: var(--primary); }
+@media (min-width: 900px) {
+.fn-19 .cols.talkroom { grid-template-columns: minmax(240px, 1fr) minmax(0, 3fr); align-items: start; }
+}

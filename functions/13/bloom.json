@@ -1,0 +1,18 @@
+{
+  "api": 2,
+  "id": "13",
+  "name": "Bloom Derivatives Analysis",
+  "title": "Derivatives analysis",
+  "description": "Option chain, position builder, futures and expiry calendar for Indian index and share derivatives.",
+  "repository": "bloom-derivatives-analysis",
+  "version": "2.0.0",
+  "phase": 2,
+  "kind": "analysis",
+  "page": "index.html",
+  "inputs": [
+    {
+      "name": "quotes",
+      "from": "01"
+    }
+  ]
+}

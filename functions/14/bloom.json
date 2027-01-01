@@ -1,0 +1,18 @@
+{
+  "api": 2,
+  "id": "14",
+  "name": "Bloom Currency Monitoring",
+  "title": "Currency monitoring",
+  "description": "The rupee against major currencies, the true cost of sending or receiving money, and cover for importers and exporters.",
+  "repository": "bloom-currency-monitoring",
+  "version": "2.0.0",
+  "phase": 2,
+  "kind": "analysis",
+  "page": "index.html",
+  "inputs": [
+    {
+      "name": "quotes",
+      "from": "01"
+    }
+  ]
+}

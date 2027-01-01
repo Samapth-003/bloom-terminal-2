@@ -1,0 +1,25 @@
+.fn-17 .plain-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.fn-17 .tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+.fn-17 button.tile { display: grid; gap: 2px; justify-content: stretch; justify-items: start; text-align: left; padding: 14px 16px; border-color: var(--line); border-radius: var(--radius); font-weight: 400; align-content: start; }
+.fn-17 .tile b { font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.fn-17 .tile .name { font-weight: 600; }
+.fn-17 summary { cursor: pointer; min-height: var(--tap); display: inline-flex; align-items: center; color: var(--primary); font-weight: 560; }
+.fn-17 td .badge { white-space: normal; }
+.fn-17 .cols.two, .fn-17 .cols.side { align-items: start; }
+.fn-17 .stack > div:empty { margin-top: -16px; }
+@media (max-width: 480px) {
+.fn-17 .facts { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 14px 16px; }
+.fn-17 .facts dd { font-size: 1rem; }
+}
+.fn-17 .event { padding: 14px var(--pad); gap: 4px; border-bottom: 1px solid var(--line); }
+.fn-17 .event:last-child { border-bottom: 0; }
+.fn-17 .event.cancelled h3 { text-decoration: line-through; }
+.fn-17 .event button { margin-top: 6px; }
+.fn-17 .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.fn-17 .month .head { text-align: center; }
+.fn-17 .day { display: grid; align-content: start; justify-items: center; gap: 0; padding: 5px 0; min-height: 56px; border-color: transparent; font-weight: 500; line-height: 1.35; }
+.fn-17 .day:disabled { opacity: 1; cursor: default; }
+.fn-17 .day.busy { border-color: var(--line-strong); }
+.fn-17 .day.today > span:first-child { text-decoration: underline 2px; text-underline-offset: 3px; font-weight: 700; }
+.fn-17 .day .count { min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--primary); color: var(--on-primary); font-size: .75rem; line-height: 20px; }
+.fn-17 .day .holiday { font-size: .625rem; color: var(--muted); }

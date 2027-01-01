@@ -1,0 +1,13 @@
+{
+  "api": 2,
+  "id": "09",
+  "name": "Bloom Economic Analysis",
+  "title": "Economy",
+  "description": "India's inflation, growth, industrial output and policy rate, with history and sources.",
+  "repository": "bloom-economic-analysis",
+  "version": "2.0.0",
+  "phase": 1,
+  "kind": "data",
+  "page": "index.html",
+  "subject": "country"
+}

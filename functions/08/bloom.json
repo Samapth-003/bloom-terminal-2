@@ -1,0 +1,22 @@
+{
+  "api": 2,
+  "id": "08",
+  "name": "Bloom Risk Management",
+  "title": "Risk management",
+  "description": "How much a set of Indian shares could lose, where the risk sits, and how large a trade should be.",
+  "repository": "bloom-risk-management",
+  "version": "2.0.0",
+  "phase": 2,
+  "kind": "analysis",
+  "page": "index.html",
+  "inputs": [
+    {
+      "name": "quotes",
+      "from": "01"
+    },
+    {
+      "name": "positions",
+      "from": "07"
+    }
+  ]
+}

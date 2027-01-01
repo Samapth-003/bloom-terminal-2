@@ -1,0 +1,125 @@
+/**
+ * Gives each function its own place in the terminal: a box to draw in, its saved settings, and the lists it reads.
+ * A function starts when it is first opened and then stays ready, so coming back to it is instant and nothing typed is lost.
+ */
+import { BloomError } from "../shared/bloom-core.js";
+import { clear, errorText, h, notice } from "../shared/ui.js";
+import * as data from "./data.js";
+import { mode, prefs } from "./prefs.js";
+import { byId, sourceOf } from "./catalog.js";
+
+const places = new Map();
+const shelf = (id) => `${mode}.${id}.`;
+const small = () => matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 700;
+const ROOM = () => (small() ? 150000 : 750000); // a phone runs out of memory long before a computer does
+const common = { chosen: null };
+export const chosen = () => common.chosen;
+/** The company every screen looks at. */
+export function choose(key) { if (!key || key === common.chosen) return; common.chosen = key; prefs.set(`${mode}.chosen`, key); for (const p of places.values()) later(p); dispatchEvent(new Event("bloom:company")); }
+
+const results = (id) => prefs.get(shelf(`${id}-out`) + "all", {});
+/** What a function's own code receives in place of a page of its own. */
+export function placeOf(id) {
+  const p = place(id);
+  return {
+    mountPage({ description }) {
+      p.main = h("main", { class: "page", role: "presentation" }, h("p", { class: "muted about" }, description));
+      clear(p.root, p.main);
+      return Object.assign(p.main, { setSample() {} });
+    },
+    connectFrame(callback) { p.callback = callback; p.ready(); return true; },
+    storage: { get: (k, fallback = null) => prefs.get(shelf(id) + k, fallback), set: (k, v) => prefs.set(shelf(id) + k, v), remove: (k) => prefs.remove(shelf(id) + k) },
+    shareResult(name, records) {
+      const all = results(id); if (JSON.stringify(all[name] ?? null) === JSON.stringify(records)) return;
+      prefs.set(shelf(`${id}-out`) + "all", { ...all, [name]: records });
+      for (const other of places.values()) if (other.id !== id && byId(other.id)?.inputs.some(([, from]) => from === id)) later(other);
+    },
+    async saveThroughDashboard(rows) { const r = await data.add(id, rows); return r.savedForLive ? (prefs.set("mode", "live"), setTimeout(() => location.reload(), 1500), { ...r, nowLive: true }) : r; },
+    company(key) { if (data.companies.directory.resolve(key)?.key === key) choose(key); },
+    removeMine: () => data.removeMine(id),
+    unreadAlerts(count) { dispatchEvent(new CustomEvent("bloom:unread", { detail: count })); },
+    /** The address where the list behind an input is added, or null when the tool keeps it itself. */
+    feeds(input) { const from = sourceOf(id, input); return from && byId(from)?.kind === "data" ? `#/f/${from}` : null; },
+    tabs: { initial: () => p.tab ?? prefs.get(shelf(id) + "tab", ""), changed(tab) { p.tab = tab; prefs.set(shelf(id) + "tab", tab); }, listen(fn) { p.openTab = fn; } },
+  };
+}
+function place(id) {
+  if (!places.has(id)) {
+    const p = { id, root: h("div", { class: `place fn-${id} ${byId(id)?.kind === "data" ? "kit-data" : "kit-analysis"}` }), old: true, callback: null, run: 0, shown: false, timer: null };
+    p.connected = new Promise((done) => { p.ready = done; });
+    places.set(id, p);
+  }
+  return places.get(id);
+}
+
+/** Lists of records for one function, each no longer than this device can hold. */
+async function gather(f) {
+  const input = {}, missing = [];
+  if (f.kind === "data") {
+    const list = await data.records(f.id);
+    return { input: { records: list.length > ROOM() ? list.slice(0, ROOM()) : list }, missing };
+  }
+  const list = data.companies.list, held = () => {
+    const own = [...(results(f.id).positions ?? []), ...f.inputs.filter(([, from]) => byId(from)?.kind === "analysis").flatMap(([, from]) => results(from).positions ?? [])].map((x) => x?.instrument);
+    return [...new Set([...own, ...list.filter((c) => c.kind === "index").map((c) => c.key), common.chosen].filter((k) => k && data.companies.directory.resolve(k)))];
+  };
+  await Promise.all(f.inputs.map(async ([name, from]) => {
+    if (from === "00") { input[name] = list; return; }
+    if (byId(from)?.kind === "analysis") { const made = results(from); if (made[name]?.length) Object.assign(input, Object.fromEntries(Object.entries(made).filter(([, v]) => v?.length))); else missing.push(name); return; }
+    if (mode === "sample" && f.ownSample) return; // currencies, commodities and contracts come with their own invented prices
+    const scope = f.scope?.[from], most = f.scope?.most ?? ROOM();
+    let rows;
+    if (from === "01" && scope) {
+      const names = scope === "company" ? [common.chosen].filter(Boolean) : scope === "holdings" ? held() : [];
+      const wide = await data.prices({ days: scope === "recent" ? 25 : 1 }), deep = names.length ? await data.prices({ instruments: names }) : [], whole = new Set(names);
+      rows = [...deep, ...wide.filter((r) => !whole.has(r.instrument))];
+    } else rows = await data.records(from);
+    if (rows.length > most) rows = rows.slice(0, most);
+    input[name] = rows; if (!rows.length) missing.push(name);
+  }));
+  return { input, missing };
+}
+async function feed(p) {
+  const f = byId(p.id), mine = ++p.run; p.old = false;
+  const { input, missing } = await gather(f);
+  if (mine !== p.run || !p.callback) return;
+  const hasMine = f.kind === "data" && (await data.mine(f.id)) > 0;
+  p.callback({ input, context: { instrument: common.chosen, theme: document.documentElement.dataset.theme, lang: document.documentElement.lang, mode, canSave: true, missing, hasMine, place: mode === "sample" ? "sample" : hasMine ? "device" : input.records?.length ? "official" : "empty" } });
+}
+function later(p) { p.old = true; if (!p.callback || !(p.shown || p.always)) return; p.timer ??= setTimeout(() => { p.timer = null; feed(p).catch((e) => console.error(e)); }, 300); }
+data.onChange((id) => { for (const p of places.values()) { const f = byId(p.id); if (p.id === id || f?.inputs.some(([, from]) => from === id || (from === "00" && id === "01"))) later(p); } });
+
+function style(id) {
+  return new Promise((done) => {
+    const link = h("link", { rel: "stylesheet", href: new URL(`../functions/${id}/page.css`, import.meta.url).href });
+    link.onload = link.onerror = done; document.head.append(link); setTimeout(done, 3000);
+  });
+}
+/** Starts a function if needed and returns its box. The box is also right while it loads, and when loading fails. */
+export function show(id, tab) {
+  const p = place(id); p.shown = true;
+  if (tab && tab !== p.tab) { p.tab = tab; p.openTab?.(tab); }
+  const start = async () => {
+    try {
+      if (!p.started) {
+        clear(p.root, h("p", { class: "muted wait" }, "Loading…"));
+        p.started = Promise.all([byId(id).kind === "data" || ["21", "22", "23"].includes(id) ? style(id) : null, import(`../functions/${id}/page.js`)]).then(() => p.connected);
+      }
+      await p.started;
+      if (p.old) await feed(p);
+    } catch (e) {
+      p.old = true; if (!(e instanceof BloomError)) console.error(e);
+      if (!p.callback) p.started = null;
+      clear(p.callback ? (p.trouble ??= h("div")) : p.root, notice(e instanceof BloomError ? errorText(e) : "This function could not be opened. Check the connection and try again.", "error"), h("button", { type: "button", onclick: () => location.reload() }, "Try again"));
+    }
+  };
+  p.done = start();
+  return p.root;
+}
+export function hide(id) { const p = places.get(id); if (p) p.shown = false; }
+/** Keeps a function working while another screen is open. Alerts needs this. */
+export async function keepRunning(id) { const p = place(id); p.always = true; show(id); await p.done; p.shown = false; }
+export function startHost() {
+  const saved = prefs.get(`${mode}.chosen`), d = data.companies.directory;
+  common.chosen = (saved && d.resolve(saved)?.key) ?? data.companies.groups[0]?.members.find((k) => d.resolve(k)) ?? data.companies.list.find((c) => c.kind !== "index")?.key ?? null;
+}

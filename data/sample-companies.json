@@ -1,0 +1,9 @@
+[
+  {"key": "SAMPLE:TRIVA", "name": "Triva Systems", "kind": "equity", "sector": "Technology"},
+  {"key": "SAMPLE:NAVRA", "name": "Navra Power", "kind": "equity", "sector": "Energy"},
+  {"key": "SAMPLE:VEDIN", "name": "Vedin Finance", "kind": "equity", "sector": "Finance"},
+  {"key": "SAMPLE:KOSHI", "name": "Koshi Mobility", "kind": "equity", "sector": "Automotive"},
+  {"key": "SAMPLE:ARVEX", "name": "Arvex Materials", "kind": "equity", "sector": "Materials"},
+  {"key": "SAMPLE:MEYRA", "name": "Meyra Networks", "kind": "equity", "sector": "Telecom"},
+  {"key": "SAMPLE:MARKET", "name": "Sample Market Index", "kind": "index"}
+]

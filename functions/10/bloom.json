@@ -1,0 +1,12 @@
+{
+  "api": 2,
+  "id": "10",
+  "name": "Bloom Institutional Ownership",
+  "title": "Ownership",
+  "description": "Who owns each Indian company: promoters, foreign investors, domestic institutions and the public.",
+  "repository": "bloom-institutional-ownership",
+  "version": "2.0.0",
+  "phase": 1,
+  "kind": "data",
+  "page": "index.html"
+}

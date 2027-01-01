@@ -1,0 +1,12 @@
+{
+  "api": 2,
+  "id": "16",
+  "name": "Bloom Supply Chain Analysis",
+  "title": "Supply chain",
+  "description": "Which companies supply which, who depends on a single supplier, and who is affected if one stops.",
+  "repository": "bloom-supply-chain-analysis",
+  "version": "2.0.0",
+  "phase": 1,
+  "kind": "data",
+  "page": "index.html"
+}

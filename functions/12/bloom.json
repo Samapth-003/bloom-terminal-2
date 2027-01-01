@@ -1,0 +1,18 @@
+{
+  "api": 2,
+  "id": "12",
+  "name": "Bloom Bond Analysis",
+  "title": "Bond analysis",
+  "description": "Price, yield, duration and after-tax return of Indian government, state, treasury and company bonds.",
+  "repository": "bloom-bond-analysis",
+  "version": "2.0.0",
+  "phase": 2,
+  "kind": "analysis",
+  "page": "index.html",
+  "inputs": [
+    {
+      "name": "economics",
+      "from": "09"
+    }
+  ]
+}

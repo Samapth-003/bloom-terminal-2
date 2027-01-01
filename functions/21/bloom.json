@@ -1,0 +1,30 @@
+{
+  "api": 2,
+  "id": "21",
+  "name": "Bloom Automated Alerts",
+  "title": "Alerts",
+  "description": "Price, volume, price-band, news, company event and index circuit-breaker alerts for Indian markets, without repeats.",
+  "repository": "bloom-automated-alerts",
+  "version": "2.0.0",
+  "phase": 3,
+  "kind": "analysis",
+  "page": "index.html",
+  "inputs": [
+    {
+      "name": "quotes",
+      "from": "01"
+    },
+    {
+      "name": "news",
+      "from": "02"
+    },
+    {
+      "name": "events",
+      "from": "17"
+    },
+    {
+      "name": "instruments",
+      "from": "00"
+    }
+  ]
+}
