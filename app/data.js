@@ -9,7 +9,17 @@ import { FUNCTIONS, byId } from "./catalog.js";
 const at = (path) => new URL(`../${path}`, import.meta.url);
 const json = async (path) => { const r = await fetch(at(path)); if (!r.ok) throw new BloomError("UNAVAILABLE", "A part of the terminal could not be loaded. Check the connection and try again"); return r.json(); };
 /** Published figures that come with the terminal, used in live mode. */
-const BUNDLED = { "09": ["functions/09/official.json"] };
+const BUNDLED = { "01": ["functions/24/data/crude.json"], "02": ["functions/24/data/news.json"], "09": ["functions/09/official.json"] };
+/** Crude oil, the dollar rate and world news are collected every hour. The public copy is newer than the one that came with the terminal. */
+const PUBLIC = "https://samapth-003.github.io/bloom-world-events/src/data/", newer = new Map();
+async function freshen() {
+  try {
+    const get = async (f) => { const r = await fetch(PUBLIC + f, { cache: "no-cache", signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(f); return r.json(); };
+    const status = await get("status.json"); if (!(status.checkedAt > (newer.get("at") ?? (await json("functions/24/data/status.json")).checkedAt))) return;
+    for (const [id, f] of [["01", "crude.json"], ["02", "news.json"]]) { const { record } = await import(`../functions/${id}/index.js`); newer.set(id, (await get(f)).map((r) => record.parse(r))); changed(id, false); }
+    newer.set("at", status.checkedAt);
+  } catch { /* offline, or the address is not public yet: the copy in the terminal stays */ }
+}
 
 /* ---- records kept in this browser ---- */
 const settle = (q) => new Promise((done, fail) => { q.onsuccess = () => done(q.result); q.onerror = () => fail(q.error); });
@@ -63,7 +73,7 @@ export async function records(id) {
   if (!cache.has(id)) cache.set(id, (async () => {
     if (mode === "sample") return order([...await json(`functions/${id}/sample.json`)]);
     const all = new Map();
-    for (const path of BUNDLED[id] ?? []) for (const r of await json(path)) all.set(recordKey(r), r);
+    for (const path of BUNDLED[id] ?? []) for (const r of newer.get(id) ?? await json(path)) all.set(recordKey(r), r);
     if (id === "01" && market) for (const r of await market.records()) all.set(recordKey(r), r);
     for (const r of await kept(id)) all.set(recordKey(r), r);
     return order([...all.values()]);
@@ -123,4 +133,4 @@ export async function restore(all) {
   for (const [id, rows] of Object.entries(all ?? {})) { if (byId(id)?.kind !== "data" || !Array.isArray(rows)) continue; const { record } = await import(`../functions/${id}/index.js`); ready.push([id, rows.map((r) => record.parse(r))]); }
   for (const [id, rows] of ready) { await keep(id, rows); changed(id); }
 }
-export async function startData() { await loadCompanies(); }
+export async function startData() { await loadCompanies(); if (mode === "live") { setTimeout(freshen, 4000); setInterval(() => { if (!document.hidden) freshen(); }, 30 * 60000); } }

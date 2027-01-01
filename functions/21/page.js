@@ -66,7 +66,7 @@ function drawInbox() {
     const url = safeUrl(a.url);
     return h("article", { class: `alert${a.read ? " read" : ""}` },
       h("div", { class: "text" },
-        h("h3", {}, a.urgent ? h("span", { class: "urgent" }, "Urgent: ") : null, a.title),
+        h("h3", {}, a.urgent ? h("span", { class: "urgent" }, "Urgent: ") : null, h("span", a.url ? { translate: "no" } : {}, a.title)),
         a.message ? h("p", {}, sentence(a.message)) : null,
         h("p", { class: "meta muted small" },
           h("span", {}, a.ruleName), h("span", {}, formatIST(a.at)), a.source ? h("span", {}, url ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, a.source) : a.source) : null)),
@@ -103,7 +103,7 @@ function drawRules() {
   const b = book();
   if (!b.rules.length) return clear(rulesBox, h("div", { class: "empty" }, "No rules yet."));
   clear(rulesBox, b.rules.map((r, i) => h("div", { class: "rule" },
-    h("div", {}, h("h3", {}, r.name || r.id), h("p", { class: "muted small" }, describe(r))),
+    h("div", {}, h("h3", { translate: "no" }, r.name || r.id), h("p", { class: "muted small" }, describe(r))),
     h("div", { class: "row" },
       h("label", { class: "check" }, h("input", { type: "checkbox", checked: r.enabled !== false, onchange: (e) => { r.enabled = e.target.checked; keep(); } }), h("span", {}, "On", h("span", { class: "sr" }, `: ${r.name}`))),
       h("button", { class: "plain", type: "button", "aria-label": `Edit ${r.name}`, onclick: () => edit(r) }, "Edit"),

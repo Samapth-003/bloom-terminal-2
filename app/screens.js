@@ -143,17 +143,29 @@ function economyPanel() {
     return cards.length ? h("dl", { class: "t-eco body" }, cards) : h("p", { class: "empty" }, "No figures yet.");
   }, { side: more("#/f/09", "All figures") });
 }
+/** Crude oil and the rupee, because both move Indian shares and banks. */
+function crudePanel() {
+  return box("War and crude oil", async () => {
+    const all = await data.records("01"), cards = [];
+    for (const [key, title, show] of [["FX:XBRUSD", "Brent crude, US dollars a barrel", (v) => `$${v.toFixed(2)}`], ["FX:USDINR", "Rupees for a dollar", (v) => `₹${v.toFixed(2)}`]]) {
+      const rows = all.filter((r) => r.instrument === key).slice(0, 6), r = rows[0]; if (!r) continue;
+      const move = rows[5] ? (r.price / rows[5].price - 1) * 100 : null;
+      cards.push(h("div", {}, h("dt", {}, title), h("dd", {}, show(r.price)), h("p", { class: "small muted" }, dayText(r.at.slice(0, 10)), move === null ? null : [" · ", h("span", {}, `${formatPercent(move)} over five readings`)])));
+    }
+    return [cards.length ? h("dl", { class: "t-eco body" }, cards) : null, h("p", { class: "body small" }, "Costlier crude usually hurts India, which buys most of its oil abroad. It can lift inflation, weaken the rupee and lead foreign funds to sell bank shares.")];
+  }, { side: more("#/f/24", "Crude and events") });
+}
 export function homeScreen({ leave }) {
   const day = tradingDay(), i = setInterval(() => document.hidden || day.draw(), 20000);
-  const index = indexPanel(), watch = watchPanel(), moves = moversPanel(), eco = economyPanel(), flows = mode === "live" ? flowsPanel() : null;
+  const crude = mode === "live" ? crudePanel() : null, index = indexPanel(), watch = watchPanel(), moves = moversPanel(), eco = economyPanel(), flows = mode === "live" ? flowsPanel() : null;
   const news = box("News", async () => items((await data.records("02")).slice(0, 7), newsItem(true), "No news has been added yet."), { side: more("#/f/02", "All news") });
   const events = box("Coming up", async () => items(upcoming(await data.records("17"), Date.now()).slice(0, 7), eventItem(true), "No company events have been added yet."), { side: more("#/f/17", "Calendar") });
   const step = h("div");
   const ask = async () => { if (mode === "live") { const has = await data.hasPrices(); clear(step, has ? null : priceStep()); step.hidden = has && !step.firstChild; } else step.hidden = true; }; ask();
-  const stop = data.onChange((id) => { if (id === "01" || id === "00") { index.reload(); watch.reload(); moves.reload(); flows?.reload(); ask(); } if (id === "02") news.reload(); if (id === "17") events.reload(); if (id === "09") eco.reload(); });
+  const stop = data.onChange((id) => { if (id === "01" || id === "00") { index.reload(); watch.reload(); moves.reload(); flows?.reload(); crude?.reload(); ask(); } if (id === "02") news.reload(); if (id === "17") events.reload(); if (id === "09") eco.reload(); });
   addEventListener("bloom:watch", watch.reload);
   leave(() => { clearInterval(i); stop(); removeEventListener("bloom:watch", watch.reload); });
-  return [day, step, h("div", { class: "t-home" }, h("div", { class: "col" }, index, moves, eco), h("div", { class: "col" }, watch, flows), h("div", { class: "col" }, events, news))];
+  return [day, step, h("div", { class: "t-home" }, h("div", { class: "col" }, index, moves, eco), h("div", { class: "col" }, crude, watch, flows), h("div", { class: "col" }, events, news))];
 }
 
 /* ---- companies ---- */

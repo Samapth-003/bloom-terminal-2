@@ -60,13 +60,19 @@ function search() {
   clear(message);
   if (!query.value.trim()) { result = null; clear(output, examples()); clear(assistant); return; }
   try {
-    result = index.search({
+    const options = {
       query: query.value, limit: 20,
       ...(kind.value ? { kinds: [kind.value] } : {}),
       ...(company.value ? { instrument: company.value } : {}),
       ...(from.value ? { from: toUTC(fromIST(from.value)) } : {}),
       ...(to.value ? { to: toUTC(fromIST(to.value, "23:59")) } : {}),
-    });
+    };
+    result = index.search(options);
+    // The dashboard chooses a company by itself, so a question about something else must still find its answer.
+    if (company.value && !result.answer) {
+      const wider = index.search({ ...options, instrument: null });
+      if (wider.answer) result = { ...wider, notes: [`Nothing about ${company.selectedOptions[0].textContent} answers this, so every company was searched.`, ...wider.notes] };
+    }
     draw();
   } catch (error) {
     clear(message, notice(errorText(error), "error"));
@@ -89,13 +95,13 @@ function draw() {
   const go = (n) => { const el = document.getElementById(`source-${n}`); el.scrollIntoView({ block: "center" }); el.focus({ preventScroll: true }); };
   clear(output,
     answer ? h("section", { class: "panel" }, h("header", {}, h("h2", {}, answer.length === 1 ? "Best match" : "Best matches")), h("div", { class: "answer" }, answer.map((a) =>
-      h("div", {}, h("h3", {}, a.title), h("p", {}, a.text === a.title ? null : marked(a.text, records[a.source - 1].matched), " ", h("a", { class: "cite", href: `#source-${a.source}`, "aria-label": `Go to source ${a.source}`, onclick: (e) => { e.preventDefault(); go(a.source); } }, `[${a.source}]`)))))) : null,
+      h("div", {}, h("h3", { translate: "no" }, a.title), h("p", {}, a.text === a.title ? null : marked(a.text, records[a.source - 1].matched), " ", h("a", { class: "cite", href: `#source-${a.source}`, "aria-label": `Go to source ${a.source}`, onclick: (e) => { e.preventDefault(); go(a.source); } }, `[${a.source}]`)))))) : null,
     notes.length ? h("div", { class: "stack", style: { gap: "8px" } }, notice(notes.join(" "), answer ? "" : "warn")) : null,
     records.length ? h("section", { class: "panel" },
       h("header", {}, h("h2", {}, "Sources"), h("span", { class: "muted small" }, `${formatNumber(summary.matches)} of ${formatNumber(summary.indexed)} records match${summary.matches > summary.shown ? `, best ${summary.shown} shown` : ""}`)),
       h("div", {}, records.map((r) => h("article", { class: "result", id: `source-${r.rank}`, tabindex: "-1" },
         h("span", { class: "number" }, `[${r.rank}]`),
-        h("div", {}, h("h3", {}, marked(r.title, r.matched)), r.excerpt === r.title ? null : h("p", {}, marked(r.excerpt, r.matched)),
+        h("div", {}, h("h3", { translate: "no" }, marked(r.title, r.matched)), r.excerpt === r.title ? null : h("p", { translate: "no" }, marked(r.excerpt, r.matched)),
           r.eventAt ? h("p", {}, h("strong", {}, "When: "), formatIST(r.eventAt)) : null,
           h("p", { class: "meta muted small" }, h("span", {}, KINDS[r.kind]), sourceLink(r.source), h("span", {}, formatIST(r.at)), r.text === "figures" ? h("span", {}, "Figures laid out by Bloom") : null),
           r.comparedWith ? h("p", { class: "meta muted small" }, h("span", {}, `Compared with ${formatQuarter(r.comparedWith.period)}:`), sourceLink(r.comparedWith.source), h("span", {}, formatIST(r.comparedWith.at))) : null))))) : null);

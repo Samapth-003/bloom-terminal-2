@@ -14,28 +14,41 @@ export function createTranslator(dictionary) {
   for (const [en, hi] of Object.entries(dictionary)) {
     if (!/\{\w+\}/.test(en)) { exact.set(en, hi); continue; }
     const names = [], literal = en.split(/\{\w+\}/), re = en.replace(/\{(\w+)\}|[.*+?^${}()|[\]\\]/g, (m, n) => (n !== undefined ? (names.push(n), "([\\s\\S]+?)") : `\\${m}`));
-    const p = { re: new RegExp(`^${re}$`), names, hi, weight: literal.join("").length, hold: literal.reduce((a, b) => (b.trim().length > a.length ? b.trim() : a), "") };
+    const p = { re: new RegExp(`^${re}$`), names, hi, stop: /[.:,]$/.test(en), weight: literal.join("").length, hold: literal.reduce((a, b) => (b.trim().length > a.length ? b.trim() : a), "") };
     const head = /^(\S+)\s/.exec(literal[0])?.[1];
     if (head) (first.get(head) ?? first.set(head, []).get(head)).push(p); else loose.push(p);
   }
   for (const l of [loose, ...first.values()]) l.sort((a, b) => b.weight - a.weight);
   const values = (s) => s.replace(DATE, (_, d, n, gap, m) => `${d ? DAY[d] + ", " : ""}${n}${gap}${MONTH[m]}`).replace(MONTH_YEAR, (_, m, y) => MONTH[m] + y).replace(DAY_FIRST, (_, d) => DAY[d]).replace(AMOUNT, (_, n, gap, u) => `${n} ${UNIT[u]}`);
   const fill = (p, m, depth) => p.hi.replace(/\{(\w+)\}/g, (_, n) => { const v = m[p.names.indexOf(n) + 1] ?? ""; return find(v, depth + 1) ?? values(v); });
-  // "{0} of {1}" would fit almost any sentence, so a pattern of a few letters only joins names, values and known text.
-  const short = (v, depth) => v.split(/\s+/).length <= 4 && !/[.?!]\s/.test(v) && !/^(the|a|an|its|their|your|this|that|and|or)\s/i.test(v) || find(v, depth + 1) !== null && !/[.?!] /.test(v) && v.split(/\s+/).length <= 12;
-  function find(s, depth = 0) {
-    if (!s || ONLY_VALUES.test(s)) return s;
-    const hit = exact.get(s); if (hit !== undefined) return hit;
-    if (depth > 4) return null;
-    for (const p of first.get(s.slice(0, (s.search(/\s/) + 1 || s.length + 1) - 1)) ?? []) { const m = p.re.exec(s); if (m) return fill(p, m, depth); }
-    for (const p of loose) { if (!s.includes(p.hold)) continue; const m = p.re.exec(s); if (m && (p.weight > 12 || m.slice(1).every((v) => short(v, depth)))) return fill(p, m, depth); }
-    const end = /^(.*[^.:,?!\s])([.:,])$/s.exec(s);
-    if (end) { const a = find(end[1], depth + 1); if (a !== null) return a + (end[2] === "." ? "।" : end[2]); }
-    for (const [cut, join] of [[/(?<=[.?!]) (?=\S)/, " "], ["\n", "\n"], [". ", "। "], ["; ", "; "], [", ", ", "]]) { // several sentences, or a list
+  // "{0} of {1}" would fit almost any sentence, so a pattern of a few letters joins only known text, values and names.
+  const HEAVY = 12, name = (v, light) => (light ? /^[^a-z]*$/ : /^[^a-z]\S*( [^a-z\s]\S*)*$/).test(v) && v.length < 60;
+  const fits = (values, depth, light) => { let known = 0; for (const v of values) { if (find(v, depth + 1) !== null) known++; else if (!name(v, light)) return false; } return known > 0 || values.every((v) => !/\s/.test(v)); };
+  const pattern = (s, depth, heavy) => {
+    for (const list of [first.get(s.split(/\s/, 1)[0]) ?? [], loose]) for (const p of list) {
+      if (p.weight > HEAVY !== heavy || (!p.stop && /[.:,]$/.test(s)) || !s.includes(p.hold)) continue;
+      const m = p.re.exec(s); if (m && (heavy || fits(m.slice(1), depth, p.weight < 7))) return fill(p, m, depth);
+    }
+    return null;
+  };
+  const pieces = (s, depth, cuts) => {
+    for (const [cut, join] of cuts) {
       const parts = s.split(cut); if (parts.length < 2) continue;
       const done = parts.map((x) => find(x, depth + 1));
       if (done.some((x, i) => x !== null && x !== parts[i])) return done.map((x, i) => x ?? values(parts[i])).join(join);
     }
+    return null;
+  };
+  const SENTENCES = [[/(?<=[.?!]) (?=\S)/, " "], ["\n", "\n"], [". ", "। "]], LISTS = [[": ", ": "], ["; ", "; "], [" · ", " · "], [", ", ", "]];
+  function find(s, depth = 0) {
+    if (!s || ONLY_VALUES.test(s)) return s;
+    const hit = exact.get(s); if (hit !== undefined) return hit;
+    if (depth > 4) return null;
+    const end = /^(.*[^.:,?!\s])([.:,])$/s.exec(s), stop = (a) => a + (end[2] === "." ? "।" : end[2]);
+    if (end && exact.has(end[1])) return stop(exact.get(end[1]));
+    let out = pattern(s, depth, true) ?? pieces(s, depth, SENTENCES) ?? pattern(s, depth, false); if (out !== null) return out;
+    if (end) { const a = find(end[1], depth + 1); if (a !== null) return stop(a); }
+    out = pieces(s, depth, LISTS); if (out !== null) return out;
     const lower = s[0] >= "a" && s[0] <= "z" ? exact.get(s[0].toUpperCase() + s.slice(1)) : exact.get(s[0].toLowerCase() + s.slice(1));
     if (lower !== undefined) return lower;
     const v = values(s); return v === s ? null : v;

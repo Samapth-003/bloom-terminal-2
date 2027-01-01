@@ -7,8 +7,8 @@ import { SOURCES } from "./sources.js";
 const pick = { query: "", category: "", instrument: "" };
 
 const story = (r) => h("article", { class: "story stack", lang: r.language ?? null },
-  h("h3", {}, r.source.url ? h("a", { href: r.source.url, target: "_blank", rel: "noopener noreferrer" }, r.title) : r.title),
-  r.body ? h("p", {}, r.body) : null,
+  h("h3", { translate: "no" }, r.source.url ? h("a", { href: r.source.url, target: "_blank", rel: "noopener noreferrer" }, r.title) : r.title),
+  r.body ? h("p", { translate: "no" }, r.body) : null,
   h("p", { class: "small muted", lang: "en" }, [rules.isMarketWide(r) ? "Whole market" : symbol(r.instrument), r.category, sourceLink(r.source), formatIST(r.at)].flatMap((x, i) => (i ? [" · ", x] : [x]))));
 
 startPage({
@@ -32,7 +32,7 @@ startPage({
         choose("Company", [["", "All companies"], ...instrumentsOf(records).map((k) => [k, rules.isMarketWide({ instrument: k }) ? "Whole market" : symbol(k)])], pick.instrument, set("instrument"))),
       h("div", { class: "cols side" }, panel("Stories", list, { side: count, flush: true }),
         h("div", { class: "stack" }, panel("By category", barList({ label: "Stories by category", rows: Object.entries(s.byCategory).map(([label, value]) => ({ label, value })) })),
-          s.repeats.length ? panel("Carried more than once", h("ul", { class: "plain-list" }, s.repeats.map((x) => h("li", {}, x.title, h("span", { class: "muted" }, `, ${x.records.length} times`))))) : null)),
+          s.repeats.length ? panel("Carried more than once", h("ul", { class: "plain-list" }, s.repeats.map((x) => h("li", {}, h("span", { translate: "no" }, x.title), h("span", { class: "muted" }, `, ${x.records.length} times`))))) : null)),
     ];
   },
   form: { title: "Add a story by hand", fields: { instrument: { label: "Company, or NIFTY 50 for the whole market", example: "RELIANCE" }, title: { label: "Headline" }, category: "Category", country: { label: "Country code", required: false }, sourceName: { label: "Publisher", required: true }, sourceUrl: { label: "Link", required: false }, body: { label: "Summary in your own words", long: true } }, defaults: { country: "IN", category: "Company" } },

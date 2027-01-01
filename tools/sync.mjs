@@ -39,6 +39,111 @@ const PATCHES = {
     ["page.js", `  framed ? null : h("section", { class: "panel" }, h("header", {}, h("h2", {}, "Your sources"))`, `  h("section", { class: "panel" }, h("header", {}, h("h2", {}, "Your documents"))`],
     ["page.js", "function rebuild() {\n", "function rebuild() {\n  if (live) live.documents = own.documents ?? [];\n"]],
 };
+/* What people wrote (headlines, messages, notes) is never translated. */
+const AS_WRITTEN = {
+  "02": [
+    [
+      "page.js",
+      "h(\"h3\", {}, r.source.url ?",
+      "h(\"h3\", { translate: \"no\" }, r.source.url ?"
+    ],
+    [
+      "page.js",
+      "h(\"p\", {}, r.body)",
+      "h(\"p\", { translate: \"no\" }, r.body)"
+    ],
+    [
+      "page.js",
+      "h(\"li\", {}, x.title,",
+      "h(\"li\", {}, h(\"span\", { translate: \"no\" }, x.title),"
+    ]
+  ],
+  "11": [
+    [
+      "page.js",
+      "h(\"h3\", {}, r.source.url ?",
+      "h(\"h3\", { translate: \"no\" }, r.source.url ?"
+    ],
+    [
+      "page.js",
+      "h(\"p\", {}, r.abstract)",
+      "h(\"p\", { translate: \"no\" }, r.abstract)"
+    ]
+  ],
+  "17": [
+    [
+      "page.js",
+      "h(\"h3\", {}, `${symbol(r.instrument)}: ${r.title}`)",
+      "h(\"h3\", { translate: \"no\" }, `${symbol(r.instrument)}: ${r.title}`)"
+    ],
+    [
+      "page.js",
+      "h(\"p\", {}, r.detail)",
+      "h(\"p\", { translate: \"no\" }, r.detail)"
+    ]
+  ],
+  "18": [
+    [
+      "page.js",
+      "el(\"h3\", { lang: x.language || null }",
+      "el(\"h3\", { translate: \"no\", lang: x.language || null }"
+    ],
+    [
+      "page.js",
+      "el(\"p\", { lang: x.language || null }, x.body)",
+      "el(\"p\", { translate: \"no\", lang: x.language || null }, x.body)"
+    ]
+  ],
+  "19": [
+    [
+      "page.js",
+      "h(\"p\", { class: \"text\" }, r.text)",
+      "h(\"p\", { class: \"text\", translate: \"no\" }, r.text)"
+    ],
+    [
+      "page.js",
+      "h(\"b\", {}, r.author)",
+      "h(\"b\", { translate: \"no\" }, r.author)"
+    ]
+  ],
+  "21": [
+    [
+      "page.js",
+      "a.urgent ? h(\"span\", { class: \"urgent\" }, \"Urgent: \") : null, a.title)",
+      "a.urgent ? h(\"span\", { class: \"urgent\" }, \"Urgent: \") : null, h(\"span\", a.url ? { translate: \"no\" } : {}, a.title))"
+    ],
+    [
+      "page.js",
+      "h(\"div\", {}, h(\"h3\", {}, r.name || r.id)",
+      "h(\"div\", {}, h(\"h3\", { translate: \"no\" }, r.name || r.id)"
+    ]
+  ],
+  "23": [
+    [
+      "page.js",
+      "h(\"h3\", {}, a.title)",
+      "h(\"h3\", { translate: \"no\" }, a.title)"
+    ],
+    [
+      "page.js",
+      "h(\"h3\", {}, marked(r.title, r.matched))",
+      "h(\"h3\", { translate: \"no\" }, marked(r.title, r.matched))"
+    ],
+    [
+      "page.js",
+      "h(\"p\", {}, marked(r.excerpt, r.matched))",
+      "h(\"p\", { translate: \"no\" }, marked(r.excerpt, r.matched))"
+    ]
+  ],
+  "24": [
+    [
+      "page.js",
+      "el(\"li\", {}, link(n.title, n.source.url)",
+      "el(\"li\", {}, el(\"span\", { translate: \"no\" }, link(n.title, n.source.url))"
+    ]
+  ]
+};
+for (const [id, list] of Object.entries(AS_WRITTEN)) (PATCHES[id] ??= []).push(...list);
 const read = (f) => readFileSync(f, "utf8"), list = [];
 for (const repo of readdirSync(from)) {
   const root = join(from, repo), file = join(root, "bloom.json");

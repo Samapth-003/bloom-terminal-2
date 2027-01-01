@@ -27,7 +27,7 @@ export function placeOf(id) {
       clear(p.root, p.main);
       return Object.assign(p.main, { setSample() {} });
     },
-    connectFrame(callback) { p.callback = callback; p.ready(); return true; },
+    connectFrame(callback) { const before = p.callback; p.callback = before ? (m) => { before(m); callback(m); } : callback; p.ready(); return true; },
     storage: { get: (k, fallback = null) => prefs.get(shelf(id) + k, fallback), set: (k, v) => prefs.set(shelf(id) + k, v), remove: (k) => prefs.remove(shelf(id) + k) },
     shareResult(name, records) {
       const all = results(id); if (JSON.stringify(all[name] ?? null) === JSON.stringify(records)) return;
@@ -56,7 +56,7 @@ function place(id) {
 async function gather(f) {
   const input = {}, missing = [];
   if (f.kind === "data") {
-    const list = await data.records(f.id);
+    const list = (await data.records(f.id)).filter((r) => f.id !== "01" || !r.instrument.startsWith("FX:")); // the dollar and Brent have their own screens
     return { input: { records: list.length > ROOM() ? list.slice(0, ROOM()) : list }, missing };
   }
   const list = data.companies.list, held = () => {
@@ -70,7 +70,7 @@ async function gather(f) {
     const scope = f.scope?.[from], most = f.scope?.most ?? ROOM();
     let rows;
     if (from === "01" && scope) {
-      const names = scope === "company" ? [common.chosen].filter(Boolean) : scope === "holdings" ? held() : [];
+      const names = typeof scope === "function" ? [...(await scope()), ...list.filter((c) => c.kind === "index").map((c) => c.key)] : scope === "company" ? [common.chosen].filter(Boolean) : scope === "holdings" ? held() : [];
       const wide = await data.prices({ days: scope === "recent" ? 25 : 1 }), deep = names.length ? await data.prices({ instruments: names }) : [], whole = new Set(names);
       rows = [...deep, ...wide.filter((r) => !whole.has(r.instrument))];
     } else rows = await data.records(from);
@@ -103,7 +103,7 @@ export function show(id, tab) {
     try {
       if (!p.started) {
         clear(p.root, h("p", { class: "muted wait" }, "Loading…"));
-        p.started = Promise.all([byId(id).kind === "data" || ["21", "22", "23"].includes(id) ? style(id) : null, import(`../functions/${id}/page.js`)]).then(() => p.connected);
+        p.started = Promise.all([byId(id).kind === "data" || ["21", "22", "23", "24"].includes(id) ? style(id) : null, import(`../functions/${id}/page.js`)]).then(() => p.connected);
       }
       await p.started;
       if (p.old) await feed(p);

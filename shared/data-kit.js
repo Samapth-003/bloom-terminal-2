@@ -66,7 +66,7 @@ export function recordForm({ rules, fields, defaults = {}, instruments = [], sub
 
 const PLACES = {
   sample: "You are looking at invented sample data. Real records you add here are kept apart from it.",
-  official: "These are figures published by official sources, bundled with the terminal.",
+  official: "These records come with the terminal from public sources. Each one names its source and date.",
   device: "What you add is kept in this browser, on this device only, and every other tool can use it.",
   empty: "Nothing has been added yet. What you add here is kept on this device, and every other tool can use it.",
 };

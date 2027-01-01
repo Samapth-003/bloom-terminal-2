@@ -7,6 +7,8 @@ export const FUNCTIONS = [
   data("09", "ECO", "Economy", "markets", "inflation cpi wpi gdp iip repo rbi महंगाई अर्थव्यवस्था", { subject: "country" }),
   item("14", "FX", "Currencies", "markets", "rupee dollar usd forex रुपया डॉलर मुद्रा", { inputs: [["quotes", "01"]], ownSample: true }),
   item("15", "CMD", "Commodities", "markets", "gold silver crude oil mcx सोना चांदी कच्चा तेल", { inputs: [["quotes", "01"]], ownSample: true }),
+  item("24", "OIL", "War and crude oil", "markets", "brent iran houthi hormuz red sea war geopolitics युद्ध तेल ईरान", { inputs: [["quotes", "01"], ["news", "02"]],
+    scope: { "01": async () => (await import("../functions/24/rules.js")).EXPOSURES.flatMap((g) => g.companies.map((c) => c.id)) } }),
   item("12", "BOND", "Bonds", "markets", "yield gsec fixed income बॉन्ड", { inputs: [["economics", "09"]] }),
   data("03", "FA", "Company results", "company", "quarter revenue profit fundamentals नतीजे लाभ"),
   item("06", "VAL", "Company valuation", "company", "pe pb dcf fair value मूल्यांकन", { inputs: [["quotes", "01"], ["statements", "03"]], scope: { "01": "company" } }),

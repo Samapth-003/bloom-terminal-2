@@ -8,7 +8,7 @@ const weekday = (d) => ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", 
 const shift = (m, by) => { const d = new Date(`${m}-01T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + by); return d.toISOString().slice(0, 7); };
 
 const event = (r) => h("article", { class: `event stack ${r.status ?? ""}` }, h("p", { class: "small muted" }, `${weekday(istDate(r.eventAt))}, ${formatDate(istDate(r.eventAt))}${r.allDay ? "" : `, ${istTime(r.eventAt)} IST`}`),
-  h("h3", {}, `${symbol(r.instrument)}: ${r.title}`), r.status === "cancelled" ? h("p", {}, h("b", {}, "Cancelled")) : r.status === "tentative" ? h("p", {}, "Date not confirmed") : null, r.detail ? h("p", {}, r.detail) : null,
+  h("h3", { translate: "no" }, `${symbol(r.instrument)}: ${r.title}`), r.status === "cancelled" ? h("p", {}, h("b", {}, "Cancelled")) : r.status === "tentative" ? h("p", {}, "Date not confirmed") : null, r.detail ? h("p", { translate: "no" }, r.detail) : null,
   r.exDate || r.recordDate || r.perShare ? h("p", {}, [r.perShare && `${formatINR(r.perShare)} per share`, r.exDate && `ex-date ${formatDate(r.exDate)}`, r.recordDate && `record date ${formatDate(r.recordDate)}`].filter(Boolean).join(", ")) : null,
   rules.dateNotes(r).map((t) => h("p", { class: "small" }, t)),
   h("p", { class: "small muted" }, `${r.kind}. Announced ${formatIST(r.at, "date")} by `, sourceLink(r.source)),

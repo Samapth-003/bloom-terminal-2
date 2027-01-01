@@ -12,7 +12,7 @@ startPage({
     const { records } = ws, s = rules.summarize(records), list = h("div", { class: "notes" }), count = h("span", { class: "small muted", role: "status" });
     let shown = 30;
     const topic = choose("Topic", [["", "All topics"], ...s.topics.map((t) => t.name)], pick.tag, (v) => { pick.tag = v; shown = 30; update(); });
-    const note = (r) => h("article", { class: "note stack", lang: r.language ?? null }, h("h3", {}, r.source.url ? h("a", { href: r.source.url, target: "_blank", rel: "noopener noreferrer" }, r.title) : r.title), h("p", {}, r.abstract),
+    const note = (r) => h("article", { class: "note stack", lang: r.language ?? null }, h("h3", { translate: "no" }, r.source.url ? h("a", { href: r.source.url, target: "_blank", rel: "noopener noreferrer" }, r.title) : r.title), h("p", { translate: "no" }, r.abstract),
       h("p", { class: "small muted", lang: "en" }, `${r.author}${r.registration ? `, SEBI registration ${r.registration}` : ""} · ${symbol(r.instrument)} · `, sourceLink(r.source), ` · ${formatIST(r.at, "date")}`),
       h("div", { class: "row tags", lang: "en" }, r.tags.map((t) => h("button", { type: "button", "aria-pressed": String(t.toLowerCase() === pick.tag.toLowerCase()), onclick: () => { pick.tag = pick.tag.toLowerCase() === t.toLowerCase() ? "" : s.topics.find((x) => x.name.toLowerCase() === t.toLowerCase())?.name ?? t; topic.querySelector("select").value = pick.tag; update(); } }, t))),
       r.disclosure ? h("details", {}, h("summary", {}, "Author's disclosure"), h("p", {}, r.disclosure)) : null);

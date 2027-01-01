@@ -36,11 +36,17 @@ const taxTab = (ctx) => {
 };
 
 const WORDS = { buy: "Buy", sell: "Sell", bonus: "Bonus", split: "Split", dividend: "Dividend" };
+/** A symbol typed alone means the company that has prices here. NSE is meant when nothing, or more than one, fits. */
+const known = (ctx, typed) => {
+  const key = C.toInstrument(typed); if (typed.includes(":")) return key;
+  const all = new Set((ctx.data.input.quotes ?? []).map((q) => q.instrument)), same = [...all].filter((k) => k.endsWith(":" + key.slice(4)));
+  return all.has(key) || same.length !== 1 ? key : same[0];
+};
 const trades = (ctx) => {
   const list = ctx.data.input.transactions ?? [], mine = ctx.data.ownTrades, s = settings(ctx), name = nameOf(ctx), t = { type: "buy", symbol: "", date: C.todayIST(), quantity: null, price: null, amount: null, from: 1, to: 1, fmv2018: null }, out = el("div", { "aria-live": "polite" });
   const trade = (v) => v.type === "buy" || v.type === "sell", ratio = (v) => v.type === "bonus" || v.type === "split";
   const put = (next) => { try { if (next.length) ledger(next); ctx.setData("transactions", next.length ? next : null); } catch (e) { out.replaceChildren(errorBox(e)); } };
-  const add = () => { try { const o = { type: t.type, instrument: C.toInstrument(C.text(t.symbol, "The company symbol")), date: C.date(t.date) }; if (trade(t)) { o.quantity = C.positive(t.quantity, "The number of shares"); o.price = C.positive(t.price, "The price"); if (t.type === "buy" && o.date < "2018-02-01" && t.fmv2018) o.fmv2018 = t.fmv2018; } else if (ratio(t)) { o.from = t.from; o.to = t.to; } else o.amount = C.positive(t.amount, "The dividend"); put([...(mine ? list : []), o]); } catch (e) { out.replaceChildren(errorBox(e)); } };
+  const add = () => { try { const o = { type: t.type, instrument: known(ctx, C.text(t.symbol, "The company symbol")), date: C.date(t.date) }; if (trade(t)) { o.quantity = C.positive(t.quantity, "The number of shares"); o.price = C.positive(t.price, "The price"); if (t.type === "buy" && o.date < "2018-02-01" && t.fmv2018) o.fmv2018 = t.fmv2018; } else if (ratio(t)) { o.from = t.from; o.to = t.to; } else o.amount = C.positive(t.amount, "The dividend"); put([...(mine ? list : []), o]); } catch (e) { out.replaceChildren(errorBox(e)); } };
   const held = mine || ctx.data.own ? run({ ...ctx.data.input, estimateCharges: false }).records.filter((r) => r.value === null) : [], prices = {};
   return [!mine && message("This list is made up. Your first entry starts your own list."),
     el("div", { class: "split" }, el("section", { class: "controls" }, form([{ key: "type", label: "What happened", type: "select", options: Object.entries(WORDS) }, { key: "symbol", label: "NSE symbol", type: "text", placeholder: "INFY" }, { key: "date", label: "Date", type: "date", hint: "Ex-date for a bonus or split" }, { key: "quantity", label: "Shares", above: 0, optional: true, show: trade }, { key: "price", label: "Price per share", above: 0, optional: true, show: trade }, { key: "fmv2018", label: "Price on 31 January 2018", above: 0, optional: true, show: (v) => v.type === "buy" && v.date && v.date < "2018-02-01" }, { key: "amount", label: "Dividend received", above: 0, optional: true, show: (v) => v.type === "dividend" }, { key: "from", label: "First number", above: 0, hint: "Bonus 1:2 is 1. Split ₹10 to ₹2 is 10", show: ratio }, { key: "to", label: "Second number", above: 0, hint: "Bonus 1:2 is 2. Split ₹10 to ₹2 is 2", show: ratio }], t, () => {}), el("p", {}), el("button", { type: "button", class: "primary", onclick: add }, "Add to list"), out),

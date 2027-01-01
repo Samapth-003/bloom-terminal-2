@@ -16,7 +16,7 @@ startPage({
     if (pick.room && ws.place !== "sample" && pick.room.startsWith("SAMPLE:") && !rooms[pick.room]) pick.room = all[0] ?? null;
     const talk = h("div"), side = h("div", { class: "rooms" });
     const choose = (k) => { pick.room = k; pick.reply = null; pick.query = ""; draw(); };
-    const message = (r, reply) => h("article", { class: `message ${reply ? "reply" : ""}` }, h("p", { class: "small" }, h("b", {}, r.author), h("span", { class: "muted" }, ` ${formatIST(r.at, "short")}`)), h("p", { class: "text" }, r.text),
+    const message = (r, reply) => h("article", { class: `message ${reply ? "reply" : ""}` }, h("p", { class: "small" }, h("b", { translate: "no" }, r.author), h("span", { class: "muted" }, ` ${formatIST(r.at, "short")}`)), h("p", { class: "text", translate: "no" }, r.text),
       ws.place === "frame" ? null : h("button", { type: "button", class: "plain", "aria-label": `Reply to ${r.author}`, onclick: () => { pick.reply = r.uid; draw(); talk.querySelector("textarea").focus(); } }, "Reply"));
     const draw = () => {
       clear(side, all.map((k) => h("button", { type: "button", class: "plain room", "aria-pressed": String(k === pick.room), onclick: () => choose(k) }, h("span", {}, symbol(k)), h("span", { class: "small muted" }, `${rooms[k].messages}`))));

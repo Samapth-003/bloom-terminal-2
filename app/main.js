@@ -139,6 +139,11 @@ async function start() {
   addEventListener("hashchange", route); wide.addEventListener("change", layout);
   // Alerts watch in the background while any screen is open.
   (globalThis.requestIdleCallback ?? setTimeout)(() => keepRunning("21").then(() => { if (main.id === "21") show("21"); }).catch((e) => console.error(e)));
-  if ("serviceWorker" in navigator && isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => { /* only offline use is lost */ });
+  if ("serviceWorker" in navigator && isSecureContext) {
+    const begun = Date.now(), had = navigator.serviceWorker.controller; let again = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !again) { again = true; location.reload(); } });
+    // A new version waiting from last time takes over now, before any work has started.
+    navigator.serviceWorker.register("sw.js").then((reg) => { if (reg.waiting && Date.now() - begun < 5000) reg.waiting.postMessage("update"); }).catch(() => { /* only offline use is lost */ });
+  }
 }
 start().catch((e) => { console.error(e); clear(document.getElementById("app"), h("div", { class: "t-boot" }, h("p", {}, "The terminal could not start. Check the connection and try again."), h("button", { type: "button", onclick: () => location.reload() }, "Try again"))); });
